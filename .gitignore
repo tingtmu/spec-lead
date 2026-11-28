@@ -1,0 +1,9 @@
+# Pilot from another repo: local reference only, never committed
+orchestration/
+
+# Local agent settings
+.claude/settings.local.json
+.codex/
+
+__pycache__/
+*.pyc
