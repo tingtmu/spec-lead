@@ -8,6 +8,83 @@ trigger names. A change's intent comes only from the user: from their own explor
 Every coordinator decision is written down in the project's `.spec-lead/` folder (question sheets, decision logs,
 a tracker), so the user can audit it and a fresh coordinator can resume after `/clear`.
 
+## Workflow
+
+One change moves through three legs — propose, apply and archive — each done by an Orca worker from a brief and
+reviewed with review-slices. The coordinator carries the change between legs; you hold the design gate and both push
+gates.
+
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 32}}}%%
+flowchart TD
+    START(["User: /spec-lead &lt;change&gt; [auto level] [intent]"]) --> PRE{"Preflight OK?"}
+    PRE -- "no" --> STOP1["Stop: name each missing dependency"]
+    PRE -- "yes" --> STATE["Read state; resume at the leg it shows"]
+
+    STATE --> INTENT{"Explore record<br/>or proposal?"}
+    INTENT -- "no, unclear" --> STOP2["Stop: ask for intent,<br/>or suggest explore / grilling"]
+    INTENT -- "no, clear" --> SAVE["Save intent verbatim<br/>to explore.md"]
+    INTENT -- "yes" --> PRED1["Predict review level"]
+    SAVE --> PRED1
+
+    PRED1 --> P_WORKER
+
+    subgraph PROPOSE["Propose leg"]
+        P_WORKER["Propose worker"] --> P_REVIEW["Proposal review"]
+        P_REVIEW -- "findings" --> P_WORKER
+    end
+
+    P_REVIEW -- "converged" --> PRED2["Predict review level (pass 2)"]
+    PRED2 --> DESIGN{"Design gate due?"}
+    DESIGN -- "no" --> A_WORKER
+    DESIGN -- "yes" --> GATE1["Design gate: user decides"]
+    GATE1 -- "approved" --> A_WORKER
+    GATE1 -- "changes requested" --> P_WORKER
+
+    subgraph APPLY["Apply leg"]
+        A_WORKER["Apply worker"] --> A_REVIEW["Apply review"]
+        A_REVIEW -- "findings" --> A_WORKER
+    end
+
+    A_REVIEW -- "converged" --> SUITE1["Suite run"]
+    SUITE1 --> GATE2["Push gate 1: go-ahead?"]
+    GATE2 -- "no" --> STOP3["No push; wait"]
+    GATE2 -- "yes" --> PUSH1["Push proposal + apply work"]
+    PUSH1 --> CI{"Remote checks green?"}
+    CI -- "no" --> STOP4["Stop: report the failure"]
+    CI -- "yes" --> ARCH_WORKER
+
+    subgraph ARCHIVE["Archive leg"]
+        ARCH_WORKER["Archive worker"] --> AR_REVIEW["Archive review"]
+        AR_REVIEW -- "findings" --> ARCH_WORKER
+    end
+
+    AR_REVIEW -- "converged" --> SUITE2["Suite run"]
+    SUITE2 --> GATE3["Push gate 2: go-ahead?"]
+    GATE3 -- "no" --> STOP5["No push; wait"]
+    GATE3 -- "yes" --> PUSH2["Push archive"] --> DONE(["Change closed"])
+
+    STATE -. "checked at every step" .-> TRIG["Stop triggers at every auto level:<br/>one-way door ahead · scope change ·<br/>answer contradicting a user decision ·<br/>Critical or escalated review"]
+
+    classDef worker fill:#e3f2fd,stroke:#1565c0
+    classDef review fill:#e8f5e9,stroke:#2e7d32
+    classDef gate fill:#fff8e1,stroke:#b8860b,stroke-width:2px
+    classDef stop fill:#ffebee,stroke:#b00020
+    classDef done fill:#e0f2f1,stroke:#00695c,stroke-width:2px
+
+    class P_WORKER,A_WORKER,ARCH_WORKER worker
+    class P_REVIEW,A_REVIEW,AR_REVIEW review
+    class GATE1,GATE2,GATE3 gate
+    class STOP1,STOP2,STOP3,STOP4,STOP5,TRIG stop
+    class DONE done
+```
+
+The diagram shows a change end to end; a later `/spec-lead <change>` resumes at the leg the state shows. Workers run
+the leg's OpenSpec skill (`openspec-propose`, `openspec-apply-change`, `openspec-archive-change`), and each review
+follows the review level and load review-slices computes. At each leg boundary the coordinator creates a local
+checkpoint tag (`proposal-reviewed`, `apply-reviewed`, `archive-reviewed`). Stop triggers interrupt the flow at any
+point, whatever the auto level.
+
 ## Install
 
 ```
