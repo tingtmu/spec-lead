@@ -10,8 +10,8 @@ source to generalise (never copy its project-specific details, design D8). Every
 
 ## 2. Soul
 
-- [ ] 2.1 Write `references/soul.md`: an Invariants section and a Defaults section, kept visibly separate (spec rule-layers). Invariants include every item of "Invariants"; defaults include the auto level and the leg table and reviewer runners of design D7. Verify: for each invariant and default named in specs/rule-layers/spec.md, `grep -n` finds it in the right section; quote the matching lines.
-- [ ] 2.2 State in soul.md how workflow decisions relate to the soul (replace a default, tighten an invariant, never loosen one; the coordinator proposes, the user makes) and how a general W is copied into the soul in this repo. Verify: each scenario of rule-layers "Workflow decisions adapt the soul to a project" and "The coordinator proposes, the user makes workflow decisions" is answered by a quoted soul.md line.
+- [x] 2.1 Write `references/soul.md`: an Invariants section and a Defaults section, kept visibly separate (spec rule-layers). Invariants include every item of "Invariants"; defaults include the auto level and the leg table and reviewer runners of design D7. Verify: for each invariant and default named in specs/rule-layers/spec.md, `grep -n` finds it in the right section; quote the matching lines.
+- [x] 2.2 State in soul.md how workflow decisions relate to the soul (replace a default, tighten an invariant, never loosen one; the coordinator proposes, the user makes) and how a general W is copied into the soul in this repo. Verify: each scenario of rule-layers "Workflow decisions adapt the soul to a project" and "The coordinator proposes, the user makes workflow decisions" is answered by a quoted soul.md line.
 
 ## 3. Entry, autonomy and stop triggers (SKILL.md)
 
