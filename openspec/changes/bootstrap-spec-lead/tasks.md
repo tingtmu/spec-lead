@@ -33,7 +33,7 @@ source to generalise (never copy its project-specific details, design D8). Every
 ## 6. README and integration checks
 
 - [x] 6.1 Write `README.md`: what spec lead is, install (`npx skills add tingtmu/spec-lead`), usage, the auto levels in one table, dependencies with their sources, and that it is a personal skill. Verify: every command in README is shown run or shown in its tool's `--help`; quote the outputs.
-- [ ] 6.2 Integration: (a) `grep -rniE "seqslab|/home/tingwei|engine/|HANDOVER|ROADMAP|DEBTS|\bI1[0-9]\b" skills/` prints nothing; (b) `grep -rniwE "orchestrator|ledger|pipeline|owner" skills/ --include=*.md | grep -v GLOSSARY.md` prints nothing, or each hit is shown to be an everyday use; (c) every relative link in `skills/spec-lead/**/*.md` resolves (shown by a one-line check); (d) `openspec validate bootstrap-spec-lead --strict` exit 0. Verify: all four outputs shown.
+- [x] 6.2 Integration: (a) `grep -rniE "seqslab|/home/tingwei|engine/|HANDOVER|ROADMAP|DEBTS|\bI1[0-9]\b" skills/` prints nothing; (b) `grep -rniwE "orchestrator|ledger|pipeline|owner" skills/ --include=*.md | grep -v GLOSSARY.md` prints nothing, or each hit is shown to be an everyday use; (c) every relative link in `skills/spec-lead/**/*.md` resolves (shown by a one-line check); (d) `openspec validate bootstrap-spec-lead --strict` exit 0. Verify: all four outputs shown.
 
 ## Workflow follow-up
 
