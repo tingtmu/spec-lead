@@ -25,8 +25,14 @@ grilling stay with the user" section), soul invariant #4, records.md (folder tre
   `explore.md`; a quote in the timeline alone would split the source. The file starts with a
   `Source: user's words, <yyyy-mm-dd>` line, then the text as given.
 - **Two ways to state it, both valid:** free text after the invocation's arguments, or a message after the coordinator
-  stops for missing intent. The coordinator stops rather than proposing when the text leaves requirements to invent;
-  the judgement is "can a worker propose without originating requirements", the same test as derived vs originated.
+  stops for missing intent. Intake applies only to a change with neither an explore record nor a proposal, and the
+  coordinator re-reads the state before saving a later message (a proposal may have appeared meanwhile).
+- **Clarity is checked before anything is written.** If the text leaves requirements a worker would have to invent,
+  the coordinator writes nothing and suggests explore or grilling; so a follow-up clarification is not mistaken for a
+  scope change against a half-saved record.
+- **"Never invents intent" holds past entry.** During propose, a requirement the explore record does not state or
+  imply is a change of scope (stop trigger 2) at every auto level, `auto-high` included; choices within the stated
+  intent stay ordinary derived or originated decisions. The propose brief says this to the worker.
 - **Existing record wins.** New intent for a change with a record is a scope change (stop trigger 2), never an
   overwrite.
 - **Invariant #4 stays an invariant.** Its core is unchanged; only "intent only via explore" goes. A project may still

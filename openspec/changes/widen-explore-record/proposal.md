@@ -17,6 +17,10 @@ only one way to state that intent.
   marked as the user's words with the date, adding or rewording nothing, then goes on to the propose leg.
 - When the stated intent is too unclear to propose without inventing requirements, the coordinator stops and suggests
   explore or grilling; it does not interview the user itself.
+- Intake applies only to a change with neither an explore record nor a proposal; clarity is checked before anything
+  is written, and the state is re-read before saving a later message.
+- During propose, a requirement the explore record does not state or imply goes to the user as a change of scope at
+  every auto level.
 - Intent given when `explore.md` already exists does not overwrite it: it is a change of scope, so the coordinator
   stops (stop trigger 2).
 - SKILL.md gains a usage hint: at the end of explore or grilling the user may save the outcome to
@@ -39,4 +43,4 @@ only one way to state that intent.
 
 - `skills/spec-lead/SKILL.md` (invocation, entry table, explore section), `references/soul.md` (invariant #4),
   `references/records.md` (folder tree), `GLOSSARY.md` (new **Explore record** term), `README.md`.
-- No script or starter changes expected; `starters/brief-propose.md` still reads the explore record.
+- `starters/brief-propose.md` (a requirement beyond the explore record is a change of scope). No script changes.
