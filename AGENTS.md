@@ -19,8 +19,6 @@ with that meaning. Check a new word against both glossaries before using it.
   visibly separate.
 - spec lead depends on openspec, review-slices, Orca orchestration, grilling and openspec-explore. Reference them;
   never copy their content or depend on their private internals (for example review-slices script functions).
-- `orchestration/` is the gitignored pilot from another repo: read it for ideas, never commit it, never copy its
-  project-specific details.
 
 ## Guardrails
 
