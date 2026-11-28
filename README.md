@@ -56,3 +56,26 @@ spec lead references these and never copies them; it checks for them before the 
 
 `skills/spec-lead/`: `SKILL.md` (entry), `GLOSSARY.md` (the words), `references/` (soul, legs, gates, records),
 `starters/` (briefs, question sheet, decision entry, tracker, gate packets), `scripts/` (decision-log checker).
+
+```
+skills/spec-lead/
+├── SKILL.md
+├── GLOSSARY.md
+├── references/
+│   ├── soul.md
+│   ├── legs.md
+│   ├── gates.md
+│   └── records.md
+├── starters/
+│   ├── brief-propose.md
+│   ├── brief-apply.md
+│   ├── brief-archive.md
+│   ├── question-sheet.md
+│   ├── decision-entry.md
+│   ├── tracker.md
+│   ├── gate-design.md
+│   └── gate-push.md
+└── scripts/
+    ├── check_decisions.py
+    └── test_check_decisions.py
+```
