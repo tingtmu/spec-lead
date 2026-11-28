@@ -17,8 +17,9 @@ No project may loosen these. A workflow decision may only make one stricter.
 3. **Stop triggers at every auto level.** A one-way door ahead, a change of scope, an answer that would contradict a
    user decision, or review-slices reporting Critical or an escalation: the coordinator stops and asks the user,
    whatever the auto level. When unsure whether a trigger applies, it stops.
-4. **Explore and grilling stay with the user.** The coordinator never runs explore or grilling itself, and never
-   starts a change that has neither an explore record nor a proposal.
+4. **Explore and grilling stay with the user.** The coordinator never runs explore or grilling itself and never
+   invents a change's intent. It starts a change only from an explore record (the outcome of the user's explore or
+   grilling, or the user's own words saved verbatim) or a proposal.
 5. **A question sheet for every decision with options**, whether a worker or the coordinator raised it.
 6. **Never lower a review load.** Every review follows the review level and load review-slices computes; only the
    user may lower a load, as review-slices allows. A predicted review level may be raised, never lowered.

@@ -18,10 +18,12 @@ project's `.spec-lead/WORKFLOW-DECISIONS.md` replaces them.
 ## Invocation
 
 ```
-/spec-lead <change> [auto-low|auto-medium|auto-high]
+/spec-lead <change> [auto-low|auto-medium|auto-high] [intent…]
 ```
 
-`/spec-lead add-export` starts or resumes the change `add-export` at the leg its state shows. The auto level is
+`/spec-lead add-export` starts or resumes the change `add-export` at the leg its state shows. Any text after the
+change and the optional auto level is the user's intent for the change (see "Explore and grilling stay with the
+user"). The auto level is
 given when the change starts and recorded in the tracker; without one, the project's workflow decision on it
 applies, else the soul's default `auto-medium`. A level changed after the change started is a decision: write a
 question sheet and a change decision for it.
@@ -53,7 +55,8 @@ and fix the tracker.
 
 | State | Start at |
 |---|---|
-| No explore record and no proposal | Stop: tell the user to explore or grill first |
+| No explore record and no proposal; no clear intent stated | Stop: ask the user to state the intent, or to explore or grill first |
+| No explore record and no proposal; clear intent stated | Save it as the explore record, then as the next row |
 | Explore record, no proposal | Predict the review level, then the propose leg |
 | Proposal, specs, design and tasks exist; no task ticked; tracker shows no converged proposal review (or no tracker) | The proposal's review, not propose |
 | Proposal review converged; design gate not passed | The design gate (or apply, at `auto-high` when no design gate is due) |
@@ -67,9 +70,30 @@ Legs, workers and reviews: [references/legs.md](references/legs.md). Gates, chec
 
 ## Explore and grilling stay with the user
 
-You never run openspec-explore or grilling yourself. They come before the lifecycle; the user runs them and saves
-the outcome as the explore record (`.spec-lead/<change>/explore.md`) or writes the proposal. A change with neither
-does not start.
+You never run openspec-explore or grilling yourself, and you never invent a change's intent. The explore record
+(`.spec-lead/<change>/explore.md`) holds the user's intent, from one of:
+
+1. the user's own explore or grilling session, whose outcome the user saves there;
+2. the user's own words: intent stated after the invocation's arguments, or in a message after you stopped for
+   missing intent;
+3. none needed: explore ended in a proposal, so the entry table starts at the proposal's review.
+
+A change with neither an explore record nor a proposal does not start. For such a change only, when the user states
+intent:
+
+- **Clear enough first.** If a propose worker would have to invent requirements from it, write nothing: stop and
+  suggest explore or grilling. Do not ask about the requirements yourself; that is grilling.
+- **Save it verbatim.** Write the text as given to `explore.md` under a first line
+  `Source: user's words, <yyyy-mm-dd>`, adding and rewording nothing, then go on to the propose leg.
+- **Re-read the state** before saving intent from a later message; if a record or proposal appeared meanwhile, start
+  where the state shows.
+
+Intent stated for a change that already has an explore record or a proposal is never written: if it differs from
+them, it is a change of scope (stop trigger 2). During propose, a requirement the explore record does not state or
+imply is also a change of scope, at every auto level; choices within the stated intent are ordinary decisions.
+
+Tip for the user: at the end of an explore or grilling session, save its outcome to `.spec-lead/<change>/explore.md`;
+those skills need not know about spec lead.
 
 ## Auto levels
 
@@ -93,7 +117,8 @@ targeted read.
 At every auto level, stop and ask the user when:
 
 1. a one-way door is next (a push, a remote resource, a deletion, anything git or review-slices cannot undo);
-2. the scope changes (a new capability, or an edit to the proposal's Why or What Changes);
+2. the scope changes (a new capability, an edit to the proposal's Why or What Changes, or a requirement the explore
+   record does not state or imply);
 3. an answer would contradict a user decision (`D-<n>`, `W-<n>`, or the user's words in the tracker);
 4. review-slices reports Critical, or an escalation, for the open review unit.
 

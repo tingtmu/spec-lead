@@ -3,7 +3,7 @@
 A personal agent skill (one user, published in the open) that carries one OpenSpec change through its legs,
 propose, apply and archive, with a coordinator agent and Orca workers. Each leg is reviewed with review-slices, and
 the user keeps the decisions that are theirs: the design gate, the go-ahead for each push, and every decision a stop
-trigger names. Explore and grilling stay with the user, before the lifecycle starts.
+trigger names. A change's intent comes only from the user: from their own explore or grilling, or stated directly.
 
 Every coordinator decision is written down in the project's `.spec-lead/` folder (question sheets, decision logs,
 a tracker), so the user can audit it and a fresh coordinator can resume after `/clear`.
@@ -16,11 +16,15 @@ npx skills add tingtmu/spec-lead
 
 ## Usage
 
-In a repo that uses OpenSpec and review-slices, after exploring or grilling a change (or writing its proposal):
+In a repo that uses OpenSpec and review-slices:
 
 ```
-/spec-lead <change> [auto-low|auto-medium|auto-high]
+/spec-lead <change> [auto-low|auto-medium|auto-high] [intent…]
 ```
+
+The intent comes from you: save an explore or grilling outcome to `.spec-lead/<change>/explore.md`, write the
+proposal, or state the intent after the arguments or when the coordinator asks for it. The coordinator saves stated
+intent verbatim, and stops to suggest explore or grilling when it is too unclear to propose from.
 
 The coordinator starts or resumes the change at the leg its state shows, and stops at its gates. Before ending a
 session it checks the decision logs:

@@ -10,7 +10,7 @@ fresh coordinator can resume. All records of a project live in one folder at the
   WORKFLOW-DECISIONS.md          workflow decision log (W-<n>), one per project
   .gitignore                     ignores */raw/
   <change>/
-    explore.md                   explore record, written by the user's explore or grilling session (optional)
+    explore.md                   explore record: the user's intent, from explore, grilling or the user's own words
     DECISIONS.md                 change decision log (D-<n>)
     tracker.md                   state block (rewritten) + timeline (appended)
     questions/Q-<n>-<slug>.md    one question sheet per decision with options

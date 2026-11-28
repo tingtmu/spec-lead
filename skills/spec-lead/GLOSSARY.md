@@ -9,8 +9,8 @@ that skill allows when stated.
 ## People and agents
 
 **User**:
-review-slices' user: the one person the lifecycle serves. In spec lead, also the only one who starts explore or
-grilling and who holds every decision a **stop trigger** names.
+review-slices' user: the one person the lifecycle serves. In spec lead, also the only source of a change's intent,
+the only one who starts explore or grilling, and the one who holds every decision a **stop trigger** names.
 _Avoid_: owner, human, operator
 
 **Coordinator**:
@@ -30,12 +30,19 @@ _Avoid_: prompt, spec (an OpenSpec word), ticket
 
 **Lifecycle**:
 The path one OpenSpec change takes through its **legs**, with review-slices' review in each leg and the **user's**
-**gates** between them. Explore and grilling come before it and always stay with the **user**.
+**gates** between them. Explore and grilling, when the **user** wants them, come before it and always stay with the
+**user**.
 _Avoid_: pipeline, workflow (an OpenSpec word), factory
 
 **Leg**:
 One OpenSpec step of the **lifecycle**, propose, apply or archive, together with its review.
 _Avoid_: stage, phase, step
+
+**Explore record**:
+The **user's** intent for one change, kept at `.spec-lead/<change>/explore.md`: the outcome of the **user's** explore
+or grilling session, or the **user's** own words, which the **coordinator** saves verbatim. A change starts only from
+an explore record or a proposal.
+_Avoid_: intent doc, requirements file
 
 **Gate**:
 A planned point in the **lifecycle** where work waits for the **user**. Not a review-slices slice and not its guard.

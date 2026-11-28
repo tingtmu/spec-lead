@@ -13,6 +13,9 @@ Do:
 - One commit `openspec: propose <change>`, ending with your attribution line per the repo's rules.
 - <project notes from workflow decisions>
 
+Intent: the explore record is the whole of the user's intent. A requirement it does not state or imply is a change
+of scope: raise it in a question sheet, never add it on your own.
+
 Questions: a fork you may not decide (scope, a user decision, a trade-off with no source to quote) goes in a
 question sheet. Write `.spec-lead/<change>/questions/Q-<n>-<slug>.md` from the question-sheet starter (upper half
 only: raised by, context, options with trade-offs, your pick; `<n>` = next free number), then
