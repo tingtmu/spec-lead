@@ -5,7 +5,7 @@ source to generalise (never copy its project-specific details, design D8). Every
 
 ## 1. Scaffold and glossary
 
-- [ ] 1.1 Create `skills/spec-lead/` with `references/`, `starters/`, `scripts/` (design D1); `git mv GLOSSARY.md skills/spec-lead/GLOSSARY.md`; update AGENTS.md's glossary path. Verify: `ls -R skills/spec-lead` shows the folders and GLOSSARY.md, and `grep -n "skills/spec-lead/GLOSSARY.md" AGENTS.md` matches.
+- [x] 1.1 Create `skills/spec-lead/` with `references/`, `starters/`, `scripts/` (design D1); `git mv GLOSSARY.md skills/spec-lead/GLOSSARY.md`; update AGENTS.md's glossary path. Verify: `ls -R skills/spec-lead` shows the folders and GLOSSARY.md, and `grep -n "skills/spec-lead/GLOSSARY.md" AGENTS.md` matches.
 - [ ] 1.2 Write a minimal `skills/spec-lead/SKILL.md` front matter (name `spec-lead`, a description that triggers on carrying, continuing or resuming an OpenSpec change through apply and archive, and on `/spec-lead`). Verify: `npx -y skills add . --list` run from the repo root lists exactly one skill, `spec-lead` (spec skill-distribution "Installable with the skills CLI").
 
 ## 2. Soul

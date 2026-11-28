@@ -6,9 +6,9 @@ with a coordinator and Orca workers. Published as `npx skills add tingtmu/spec-l
 
 ## Words
 
-`GLOSSARY.md` is binding: use its terms exactly and avoid its _Avoid_ words. Where review-slices has a term (user,
-go-ahead, one-way door, review level, review load, review finding, escalation), spec lead uses it with that
-meaning. Check a new word against both glossaries before using it.
+`skills/spec-lead/GLOSSARY.md` is binding: use its terms exactly and avoid its _Avoid_ words. Where review-slices
+has a term (user, go-ahead, one-way door, review level, review load, review finding, escalation), spec lead uses it
+with that meaning. Check a new word against both glossaries before using it.
 
 ## Design rules
 
