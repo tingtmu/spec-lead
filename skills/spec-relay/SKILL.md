@@ -97,7 +97,8 @@ blocked) → show it and ask.
 - **Ahead / behind**: `git rev-list --left-right --count <target>...HEAD`.
 - **Reported ready**: the leg's latest `worker_done` is `succeeded`, names the current HEAD SHA, shows each Verify's
   output (on a resumed archive, the user's quoted go-on in place of missing strict validate output), and (reviews
-  on) review-slices `status` saying the next step is the user's go-ahead to push. Any other report, or none → that leg, which re-checks and reports for this SHA.
+  on) review-slices `status` saying the next step is the user's go-ahead to push. Any other report, or none → that
+  leg, which re-checks and reports for this SHA.
 
 ## Starting a worker
 
