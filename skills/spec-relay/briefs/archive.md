@@ -1,9 +1,12 @@
 Task: archive the OpenSpec change `<change>` in <repo path> (branch <branch>). Its proposal and apply work is pushed
-(<remote>/<branch> at <sha>) and every remote check of that push is green. Use the openspec-archive-change skill.
+(<remote>/<branch> at <sha>); CI: <all remote checks green | no check reported, archive approved by the user>. Use
+the openspec-archive-change skill.
 Reviews: <review-slices | no-review>.
 
-Read first: AGENTS.md (or the repo's agent rules), REVIEW.md if present, the change folder, and tasks.md's "Workflow
-follow-up".
+Read first: AGENTS.md (or the repo's agent rules), REVIEW.md if present, and the change folder.
+
+If the change is already archived (a previous attempt stopped), do not archive again: resume from the archive path
+with the validation, review and commit steps below that are still missing.
 
 Do:
 - `openspec validate <change> --strict` exit 0, shown.
@@ -13,8 +16,9 @@ Do:
 - Main specs: `openspec validate --specs` (non-strict) exit 0, shown. Never require `--specs --strict`: main specs may
   carry warnings that predate this change.
 - `openspec list` shows the change gone, shown.
-- One commit `openspec: archive <change>`, ending with your attribution line per the repo's rules.
-- Never tick a suite task: the suite runs on the archived tree, after this commit.
+- One commit `openspec: archive <change>`, ending with your attribution line per the repo's rules, plus fix commits
+  as review-slices requires.
+- If tasks include a suite run, do not tick it: the suite runs on the archived tree, after this commit.
 - With review-slices: review your own work with review-slices before `worker_done`, settling review findings as it
   says; stop when `status` says the next step is the user's go-ahead. With no-review: skip it.
 
@@ -24,7 +28,8 @@ Ask the user instead of choosing, in any of these cases:
 - tasks are incomplete (the skill asks to confirm);
 - `openspec validate <change> --strict` fails;
 - openspec-archive-change stops or asks at any other point (for example a failed sync, or a failed validation after
-  archiving).
+  archiving);
+- anything review-slices says goes to the user.
 
 Questions: ask in full in one message, nothing in a file:
 

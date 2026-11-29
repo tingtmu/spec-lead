@@ -2,12 +2,13 @@ Task: apply the OpenSpec change `<change>` in <repo path> (branch <branch>, HEAD
 openspec-apply-change skill. Reviews: <review-slices | no-review>.
 
 Read first: AGENTS.md (or the repo's agent rules), REVIEW.md if present, the repo's glossary if it has one, and the
-change folder openspec/changes/<change>/ (proposal.md, design.md, tasks.md, specs/).
+change's context files as openspec-apply-change lists them.
 
 Do:
-- Every open task of tasks.md, in order, ticking each box as it is done.
+- Every open task, in order, ticking each at the source path and line openspec-apply-change gives.
 - For every task's Verify: run the command and keep the command, exit code and relevant output lines. No "done"
   without shown output.
+- If HEAD already holds all tasks (a restart), re-run the Verify steps and the review for the current HEAD and report.
 - Commit in small logical commits (Conventional Commits), each ending with your attribution line per the repo's
   rules.
 - With review-slices: before `worker_done`, review your own work with review-slices as its skill says, at the level

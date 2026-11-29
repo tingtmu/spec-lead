@@ -129,11 +129,11 @@ Critical or escalated review).
 
 ## spec relay
 
-Use spec relay instead of spec lead when you have finished propose yourself (explore and propose are the legs that
-need you) and want apply and archive carried with as few tokens as possible. Its coordinator **decides nothing and
-writes nothing**: no `.spec-lead/` folder, question sheets, decision logs, tracker or gate packets. It starts the
-workers, shows you each worker's question word for word, sends back your exact answer, asks for your go-ahead at
-each push gate, pushes, and waits for CI.
+Use spec relay instead of spec lead when you have finished explore (if needed) and committed the proposal yourself,
+since those need you most, and want apply and archive carried with as few tokens as possible. Its coordinator
+**decides nothing and writes nothing**: no `.spec-lead/` folder, question sheets, decision logs, tracker or gate
+packets. It starts the workers, shows you each worker's question word for word, sends back your exact answer, asks
+for your go-ahead at each push gate, pushes, and waits for CI.
 
 ```
 /spec-relay <change> [no-review]
@@ -142,9 +142,9 @@ each push gate, pushes, and waits for CI.
 - **Starts only from a committed proposal.** Planning artifacts must be done and committed; otherwise it says to
   finish propose first.
 - **State from the repo and Orca**, so `/clear` and a new `/spec-relay <change>` resume where it was: a running
-  worker owns the state; otherwise open tasks → apply worker (Claude Opus 5.5, medium); tasks done and ahead of the
-  upstream → push gate 1; pushed → CI green → archive worker (Codex, medium); archived and ahead → push gate 2;
-  archived and pushed → done.
+  worker owns the state; otherwise open tasks → apply worker (Claude Opus 5.5, medium); tasks done, ahead of the
+  upstream and the worker reported ready → push gate 1; pushed → CI green → archive worker (Codex, medium);
+  archived and ahead → push gate 2; archived and pushed → done.
 - **Reviews in the worker.** Each worker runs review-slices on its own work. `no-review` works only in a repo
   without review-slices; without review-slices and without the word, it stops and asks.
 - **Archive syncs** delta specs, asking you only when a capability is sync-blocked, the archive folder exists,
