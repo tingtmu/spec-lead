@@ -8,6 +8,9 @@ trigger names. A change's intent comes only from the user: from their own explor
 Every coordinator decision is written down in the project's `.spec-lead/` folder (question sheets, decision logs,
 a tracker), so the user can audit it and a fresh coordinator can resume after `/clear`.
 
+The repo also ships a lighter sibling, **spec relay** (`/spec-relay`), for apply and archive only, with a coordinator
+that decides and records nothing. See [spec relay](#spec-relay).
+
 ## Workflow
 
 One change moves through three legs — propose, apply and archive — each done by an Orca worker from a brief and
@@ -91,6 +94,8 @@ point, whatever the auto level.
 npx skills add tingtmu/spec-lead
 ```
 
+This offers both skills, `spec-lead` and `spec-relay`; install either or both. Each is self-contained.
+
 ## Usage
 
 In a repo that uses OpenSpec and review-slices:
@@ -122,6 +127,32 @@ At every level: two push gates, each pushed only on the user's go-ahead; archive
 checks are green; and the stop triggers (a one-way door, a scope change, a contradiction of a user decision, a
 Critical or escalated review).
 
+## spec relay
+
+Use spec relay instead of spec lead when you have finished propose yourself (explore and propose are the legs that
+need you) and want apply and archive carried with as few tokens as possible. Its coordinator **decides nothing and
+writes nothing**: no `.spec-lead/` folder, question sheets, decision logs, tracker or gate packets. It starts the
+workers, shows you each worker's question word for word, sends back your exact answer, asks for your go-ahead at
+each push gate, pushes, and waits for CI.
+
+```
+/spec-relay <change> [no-review]
+```
+
+- **Starts only from a committed proposal.** Planning artifacts must be done and committed; otherwise it says to
+  finish propose first.
+- **State from the repo and Orca**, so `/clear` and a new `/spec-relay <change>` resume where it was: a running
+  worker owns the state; otherwise open tasks → apply worker (Claude Opus 5.5, medium); tasks done and ahead of the
+  upstream → push gate 1; pushed → CI green → archive worker (Codex, medium); archived and ahead → push gate 2;
+  archived and pushed → done.
+- **Reviews in the worker.** Each worker runs review-slices on its own work. `no-review` works only in a repo
+  without review-slices; without review-slices and without the word, it stops and asks.
+- **Archive syncs** delta specs, asking you only when a capability is sync-blocked, the archive folder exists,
+  tasks are incomplete, strict validation fails, or the archive skill stops anywhere else.
+
+Dependencies: OpenSpec CLI with its apply and archive skills, Orca orchestration, and review-slices unless
+`no-review`.
+
 ## Dependencies
 
 spec lead references these and never copies them; it checks for them before the first leg and names what is missing.
@@ -134,6 +165,8 @@ spec lead references these and never copies them; it checks for them before the 
 | grilling | [mattpocock/skills](https://github.com/mattpocock/skills) |
 
 ## Layout
+
+`skills/spec-relay/`: `SKILL.md` (the whole coordinator), `briefs/` (apply, archive), `agents/`.
 
 `skills/spec-lead/`: `SKILL.md` (entry), `GLOSSARY.md` (the words), `references/` (soul, legs, gates, records),
 `starters/` (briefs, question sheet, decision entry, tracker, gate packets), `scripts/` (decision-log checker).
@@ -159,4 +192,14 @@ skills/spec-lead/
 └── scripts/
     ├── check_decisions.py
     └── test_check_decisions.py
+```
+
+```
+skills/spec-relay/
+├── SKILL.md
+├── briefs/
+│   ├── apply.md
+│   └── archive.md
+└── agents/
+    └── openai.yaml
 ```
