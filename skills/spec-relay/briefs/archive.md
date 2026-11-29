@@ -6,13 +6,14 @@ Reviews: <review-slices | no-review>.
 Read first: AGENTS.md (or the repo's agent rules), REVIEW.md if present, and the change folder.
 
 If the change is already archived (a previous attempt stopped), do not archive again: resume from the archive path
-with the validation, review and commit steps below that are still missing.
+with the validation, review and commit steps below that are still missing. `openspec validate <change> --strict`
+cannot find an archived change: show its earlier exit-0 output; if there is none, ask the user as below.
 
 Do:
 - `openspec validate <change> --strict` exit 0, shown.
 - Archive with delta specs synced into openspec/specs/: at the skill's sync prompt choose "Sync now (recommended)",
   or "Archive now" when it reports the specs already synced; when the change has no delta specs, go on without a
-  prompt.
+  prompt. If the user chose "Archive without syncing", follow that choice instead.
 - Main specs: `openspec validate --specs` (non-strict) exit 0, shown. Never require `--specs --strict`: main specs may
   carry warnings that predate this change.
 - `openspec list` shows the change gone, shown.
@@ -22,11 +23,11 @@ Do:
 - With review-slices: review your own work with review-slices before `worker_done`, settling review findings as it
   says; stop when `status` says the next step is the user's go-ahead. With no-review: skip it.
 
-Ask the user instead of choosing, in any of these cases:
+Ask the user instead of choosing, in any of these cases, and do not commit until the user answers:
 - a capability is sync-blocked (the skill offers only "Archive without syncing" or "Cancel");
 - the archive folder already exists (name collision);
 - tasks are incomplete (the skill asks to confirm);
-- `openspec validate <change> --strict` fails;
+- `openspec validate <change> --strict` or `openspec validate --specs` fails;
 - openspec-archive-change stops or asks at any other point (for example a failed sync, or a failed validation after
   archiving);
 - anything review-slices says goes to the user.
