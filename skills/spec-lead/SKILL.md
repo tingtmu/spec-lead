@@ -63,7 +63,8 @@ and fix the tracker.
 | Tracker shows the apply leg (some tasks ticked) | Resume the apply leg from the tracker |
 | All tasks ticked; first push not done | The apply review, then the first push gate |
 | First push done; change not archived | Remote checks of that push; the archive leg once they are green |
-| Change archived; archive not pushed | The archive review, then the second push gate |
+| Change archived; no archive commit yet | Resume the archive leg |
+| Change archived and committed; archive not pushed | The archive review, then the second push gate |
 
 Legs, workers and reviews: [references/legs.md](references/legs.md). Gates, checkpoint tags and restarts:
 [references/gates.md](references/gates.md). Records: [references/records.md](references/records.md).

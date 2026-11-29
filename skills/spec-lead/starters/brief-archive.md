@@ -5,24 +5,27 @@ openspec-archive-change skill.
 Read first: AGENTS.md (or the repo's agent rules), REVIEW.md, the change folder, and tasks.md's "Workflow follow-up".
 
 If the change is already archived (a previous attempt stopped), do not archive again: resume from the archive path
-with the items under "Do" that are still missing.
+with the items under "Do" that are still missing. `openspec validate <change> --strict` cannot find an archived
+change: report its earlier output, or say it is missing.
 
 Do:
 - `openspec validate <change> --strict` exit 0, shown.
 - Archive with delta specs synced into openspec/specs/: at the skill's sync prompt choose "Sync now (recommended)",
   or "Archive now" when it reports the specs already synced; when the change has no delta specs, go on without a
-  prompt. `openspec list` shows the change gone, shown.
+  prompt. `openspec list` shows the change gone, shown. If the user chose "Archive without syncing", follow that
+  choice instead.
 - Main specs: `openspec validate --specs` (non-strict) exit 0, shown. Never require `--specs --strict`: main specs
   may carry warnings that predate this change.
 - Never tick a suite task: the suite runs on the archived tree, after this commit.
 - One commit `openspec: archive <change>`, ending with your attribution line per the repo's rules.
 - <project notes from workflow decisions>
 
-Raise a question sheet instead of choosing, in any of these cases; the user decides it, never the coordinator:
+Raise a question sheet instead of choosing, in any of these cases, and do not commit until it is answered. Start
+its Context with `For the user:` (the user decides it, never the coordinator):
 - a capability is sync-blocked (the skill offers only "Archive without syncing" or "Cancel");
 - the archive folder already exists (name collision);
 - tasks are incomplete (the skill asks to confirm);
-- `openspec validate <change> --strict` fails;
+- `openspec validate <change> --strict` or `openspec validate --specs` fails;
 - openspec-archive-change stops or asks at any other point (for example a failed sync, or a failed validation after
   archiving).
 

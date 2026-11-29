@@ -65,7 +65,8 @@ means no two agents edit the same file.
 2. It sends the coordinator a short message naming the sheet (`orca orchestration ask` with "Q-<n>, see <path>")
    and ends its turn.
 3. The coordinator verifies the claim with one targeted read and decides as the auto level and stop triggers allow
-   ([SKILL.md](../SKILL.md)), or asks the user.
+   ([SKILL.md](../SKILL.md)), or asks the user. A sheet whose Context starts with `For the user:` always goes to the
+   user.
 4. The coordinator writes the answer in the same sheet, appends the change decision, and replies naming the sheet
    (to a Codex worker: a follow-up `send`, [legs.md](legs.md)).
 
