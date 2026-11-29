@@ -4,9 +4,10 @@ openspec-archive-change skill.
 
 Read first: AGENTS.md (or the repo's agent rules), REVIEW.md, the change folder, and tasks.md's "Workflow follow-up".
 
-If the change is already archived (a previous attempt stopped), do not archive again: resume from the archive path
-with the items under "Do" that are still missing. `openspec validate <change> --strict` cannot find an archived
-change: show its earlier exit-0 output; if there is none, raise a question sheet as in the cases below.
+If the change is already archived and gone from `openspec list` (a previous attempt stopped), do not archive
+again: resume from the archive path with the items under "Do" that are still missing. `openspec validate <change>
+--strict` cannot find an archived change: show its earlier exit-0 output; if there is none, raise a question sheet as
+in the cases below.
 
 Do:
 - `openspec validate <change> --strict` exit 0, shown.
