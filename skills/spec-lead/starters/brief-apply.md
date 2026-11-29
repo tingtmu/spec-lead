@@ -19,8 +19,7 @@ the question-sheet starter (upper half only: raised by, context, options with tr
 free number), then `orca orchestration ask` the coordinator with "Q-<n>, see <path>" and end your turn. Do not
 improvise a design change. Never stage or commit `.spec-lead/`.
 
-Never: push or touch remotes; edit openspec/specs/ (main specs change only at archive), archived changes, REVIEW.md
-or the repo's agent rules; loosen a test to make it pass; write secrets.
+Never: push or touch remotes; edit REVIEW.md or the repo's agent rules; loosen a test to make it pass; write secrets.
 
 Deliverable (worker_done, under ~60 lines): commits (short sha + subject); per task: done/blocked, the Verify
 command, its exit code and 1-3 key output lines; any deviation from tasks.md with the reason; anything left open.

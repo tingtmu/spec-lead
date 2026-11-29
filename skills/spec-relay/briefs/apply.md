@@ -26,8 +26,7 @@ then end your turn. The answer comes back word for word from the user, as a repl
 answer changes the plan, update the change's artifacts as openspec-apply-change says. Never decide on the user's
 behalf and never improvise a design change.
 
-Never: push or touch remotes; edit openspec/specs/ (main specs change only at archive), archived changes, REVIEW.md
-or the repo's agent rules; loosen a test to make it pass; write secrets.
+Never: push or touch remotes; edit REVIEW.md or the repo's agent rules; loosen a test to make it pass; write secrets.
 
 Deliverable (`worker_done`, under ~60 lines): HEAD SHA; commits (short sha + subject); per task: done or blocked,
 the Verify command, its exit code and 1-3 key output lines; with review-slices, the last `status` lines (level, load,
