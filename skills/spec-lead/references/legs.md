@@ -38,9 +38,6 @@ literally), load its version-matched guide with `ORCA skills get orchestration`,
    to. Record the dispatch id, task id and terminal handle in the tracker.
 3. End your turn; Orca wakes you. On a wake, read your messages with `ORCA orchestration check` as the guide says.
 
-On first use of an agent in a project, confirm from Orca that the worker runs with the approval setting the project
-expects (never full access) before it does work.
-
 ## While a worker runs
 
 - **One writer at a time** in the main checkout. Reviewers only read.

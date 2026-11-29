@@ -102,9 +102,8 @@ blocked) → show it and ask.
 
 ## Starting a worker
 
-Before each start, confirm from Orca that the agent will not run with full access; unsure → ask the user. Read the
-leg's brief (`briefs/apply.md` or `briefs/archive.md` in this skill's folder), fill its placeholders in your message,
-and pipe it on stdin; write no brief file:
+Read the leg's brief (`briefs/apply.md` or `briefs/archive.md` in this skill's folder), fill its placeholders in
+your message, and pipe it on stdin; write no brief file:
 
 ```
 ORCA orchestration worker-start --run <run> --spec-file - --task-title "<leg> <change>" --worktree current \
