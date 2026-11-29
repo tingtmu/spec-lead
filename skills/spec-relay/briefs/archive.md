@@ -1,0 +1,40 @@
+Task: archive the OpenSpec change `<change>` in <repo path> (branch <branch>). Its proposal and apply work is pushed
+(<remote>/<branch> at <sha>) and every remote check of that push is green. Use the openspec-archive-change skill.
+Reviews: <review-slices | no-review>.
+
+Read first: AGENTS.md (or the repo's agent rules), REVIEW.md if present, the change folder, and tasks.md's "Workflow
+follow-up".
+
+Do:
+- `openspec validate <change> --strict` exit 0, shown.
+- Archive with delta specs synced into openspec/specs/: at the skill's sync prompt choose "Sync now (recommended)",
+  or "Archive now" when it reports the specs already synced; when the change has no delta specs, go on without a
+  prompt.
+- Main specs: `openspec validate --specs` (non-strict) exit 0, shown. Never require `--specs --strict`: main specs may
+  carry warnings that predate this change.
+- `openspec list` shows the change gone, shown.
+- One commit `openspec: archive <change>`, ending with your attribution line per the repo's rules.
+- Never tick a suite task: the suite runs on the archived tree, after this commit.
+- With review-slices: review your own work with review-slices before `worker_done`, settling review findings as it
+  says; stop when `status` says the next step is the user's go-ahead. With no-review: skip it.
+
+Ask the user instead of choosing, in any of these cases:
+- a capability is sync-blocked (the skill offers only "Archive without syncing" or "Cancel");
+- the archive folder already exists (name collision);
+- tasks are incomplete (the skill asks to confirm);
+- `openspec validate <change> --strict` fails;
+- openspec-archive-change stops or asks at any other point (for example a failed sync, or a failed validation after
+  archiving).
+
+Questions: ask in full in one message, nothing in a file:
+
+    orca orchestration ask --question "<what happened, the skill's own options, your pick>" --options "<option a>,<option b>"
+
+then end your turn. The answer comes back word for word from the user, possibly as a follow-up message rather than a
+reply. Never decide on the user's behalf.
+
+Never: push or touch remotes; reword specs beyond what the deltas say; write secrets.
+
+Deliverable (`worker_done`, under ~30 lines): HEAD SHA; commit sha; archive path; the validate and list output;
+anything that did not sync cleanly; with review-slices, the last `status` lines (level, load, `next:`, door). Then
+stay available.
