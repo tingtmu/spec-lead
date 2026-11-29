@@ -22,8 +22,7 @@ only: raised by, context, options with trade-offs, your pick; `<n>` = next free 
 `orca orchestration ask` the coordinator with "Q-<n>, see <path>" and end your turn. The answer is written in the
 same sheet. Never stage or commit `.spec-lead/`.
 
-Never: push or touch remotes; edit openspec/specs/ or archived changes; write the change's code (propose only);
-write secrets.
+Never: push or touch remotes; write the change's code (propose only); write secrets.
 
 Deliverable (worker_done, under ~40 lines): commit sha; capabilities touched; open questions; the validate output.
 Then stay available for review findings.
