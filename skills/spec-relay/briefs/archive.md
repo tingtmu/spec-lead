@@ -8,7 +8,8 @@ Read first: AGENTS.md (or the repo's agent rules), REVIEW.md if present, and the
 If the change is already archived and gone from `openspec list` (a previous attempt stopped), do not archive
 again: resume from the archive path with the validation, review and commit steps below that are still missing.
 `openspec validate <change> --strict` cannot find an archived change: show its earlier exit-0 output; if there is
-none, ask the user as below and quote the user's answer in its place in the deliverable.
+none, ask the user as below; only if the user tells you to go on without it, quote that answer in its place in the
+deliverable.
 
 Do:
 - `openspec validate <change> --strict` exit 0, shown.
