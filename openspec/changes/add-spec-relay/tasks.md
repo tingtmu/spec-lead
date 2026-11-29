@@ -6,21 +6,27 @@
   description that triggers only on `/spec-relay`); invocation `/spec-relay <change> [no-review]`; the coordinator
   stance first (decides nothing, writes nothing, shows questions verbatim, pushes on go-ahead); words (coordinator,
   worker, leg, brief, push gate, with the one-line narrower meaning); preflight (OpenSpec CLI and its apply and
-  archive skills, Orca orchestration, review-slices unless `no-review`); review mode check; the entry and state table
-  from design.md; resume through Orca; worker start with brief on stdin; the verbatim relay; push gates; CI; the
-  restated shared rules. Under ~150 lines, no link outside `skills/spec-relay/`. Verify:
+  archive skills, Orca orchestration, review-slices unless `no-review`); review mode check; resume through Orca first
+  (Run objective `spec-relay <change> <branch>`, `check --peek`/`--all`, a live worker owns the state); the entry and
+  state table from design.md; worker start (`worker-start --run <run> --spec-file - --task-title "<leg> <change>"
+  --worktree current --agent claude --model claude-opus-5-5 --effort medium --keep-open` for apply, `--agent codex
+  --model gpt-6.1-terra --effort medium --keep-open` for archive); the verbatim relay (`reply --id`, `send` when
+  closed); push gates (SHA shown, re-checked, `--no-follow-tags <remote> <sha>:refs/heads/<branch>`); CI (no checks →
+  ask); the restated shared rules. Under ~150 lines, no link outside `skills/spec-relay/`. Verify:
   `wc -l skills/spec-relay/SKILL.md` under 150, and
   `grep -n '\.\./' skills/spec-relay/SKILL.md skills/spec-relay/briefs/*.md` prints nothing.
 - [ ] 1.2 `skills/spec-relay/briefs/apply.md`: openspec-apply-change; tasks in order with each Verify's command, exit
   code and key lines shown; Conventional Commits with attribution; review-slices on its own work before
-  `worker_done` unless `no-review`, findings settled as review-slices says; questions asked in full with
+  `worker_done` unless `no-review`, findings settled as review-slices says; the `worker_done` report names the HEAD
+  SHA, each Verify's output and (unless `no-review`) review-slices `status` lines; questions asked in full with
   `orca orchestration ask --question ... [--options ...]`, never decided on the user's behalf; fold an answer that
   changes the plan into the change's artifacts; never push or touch remotes, never write secrets; the
   `worker_done` report. Verify: `grep -n -i "ask --question\|review-slices\|never push" skills/spec-relay/briefs/apply.md`
   shows each rule.
 - [ ] 1.3 `skills/spec-relay/briefs/archive.md`: openspec-archive-change; accept "Sync now (recommended)" (or "Archive
-  now" when already synced); ask the user instead in the four cases (sync-blocked, archive folder exists, incomplete
-  tasks, strict validate fails); `openspec validate <change> --strict` and non-strict `openspec validate --specs`
+  now" when already synced); go on when there are no delta specs; ask the user instead in the four cases
+  (sync-blocked, archive folder exists, incomplete tasks, strict validate fails) and at any other stop or question of
+  openspec-archive-change; `openspec validate <change> --strict` and non-strict `openspec validate --specs`
   shown; one commit `openspec: archive <change>`; review-slices unless `no-review`; never push. Verify:
   `grep -n -i "sync now\|sync-blocked\|already exists\|incomplete\|--strict" skills/spec-relay/briefs/archive.md`
   shows each case.
@@ -42,15 +48,20 @@
 ## 3. Checks
 
 - [ ] 3.1 `openspec validate add-spec-relay --strict` exits 0 and `openspec validate --specs` reports no errors.
-- [ ] 3.2 `npx -y skills add . --list` run from the repo root lists exactly two skills, `spec-lead` and `spec-relay`.
-- [ ] 3.3 `python3 -m pytest skills/spec-lead/scripts` still passes, and `git diff --stat <proposal commit>..HEAD --
-  skills/spec-lead` prints nothing (spec-lead unchanged).
+- [ ] 3.2 `npx -y skills add . --list` run from the repo root lists exactly two skills, `spec-lead` and `spec-relay`;
+  and `grep -rn '\.\./\|skills/spec-lead' skills/spec-relay` prints nothing (spec-relay works installed alone).
+- [ ] 3.3 `python3 -m pytest skills/spec-lead/scripts` still passes, and `git diff --stat <proposal commit> --
+  skills/spec-lead` (working tree) and `git status --porcelain skills/spec-lead` both print nothing (spec-lead
+  unchanged).
 - [ ] 3.4 Walk-through against the written SKILL.md and briefs, each case with its expected outcome and the quoted
   line that yields it, recorded in the commit body: (a) uncommitted proposal → stop; (b) tasks open → apply worker;
   (c) `/clear` mid-apply → same Run and worker found; (d) worker asks for a pick → shown verbatim, no recommendation;
   (e) no REVIEW.md, no `no-review` → stop and ask; (f) `no-review` with review-slices → refused; (g) review passed,
   ahead of upstream → push gate 1, push only on go-ahead; (h) red CI → stop; (i) clean sync → archived without asking;
-  (j) sync-blocked → user asked; (k) archived and pushed → done.
+  (j) sync-blocked → user asked; (k) archived and pushed → done; (l) proposal already pushed, tasks open → apply,
+  not push gate; (m) no upstream → user asked for the push target; (n) `/clear` after a question was shown → found
+  again with `check --all`; (o) restart while the archive worker is live → wait, no gate; (p) HEAD moved after the
+  go-ahead → asked again; (q) no checks reported for the pushed SHA → user asked.
 
 ## Workflow follow-up
 

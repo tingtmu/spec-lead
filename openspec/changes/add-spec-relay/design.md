@@ -25,12 +25,12 @@ written for an agent checking its own work: the author starts fresh read-only re
 ## Decisions
 
 - **A separate skill, not a fourth auto level.** An auto level would add text to spec-lead and need soul invariants 5
-  and 7 loosened; a sibling skill loads only its own ~100 lines and leaves the soul untouched. Alternative rejected:
+  and 7 loosened; a sibling skill loads only its own ~150 lines and leaves the soul untouched. Alternative rejected:
   `auto-none` inside spec-lead.
 - **Self-contained folder.** `skills/spec-relay/` may be installed alone, so it links nowhere outside itself. The few
-  rules it shares with spec lead are restated briefly in its SKILL.md: push only on the go-ahead for that push, by
-  branch name, no tags, no force; archive only after green CI; never read a worker's terminal to steer it; a Codex
-  worker's question is answered with `send`; check the worker's approval setting on first use. The drift this risks is
+  rules it shares with spec lead are restated briefly in its SKILL.md: push only on the go-ahead for that push, no
+  tags, no force; archive only after green CI; never read a worker's terminal to steer it; a closed Codex question is
+  answered with `send`; check the worker's approval setting on first use. The drift this risks is
   accepted for ~10 lines.
 - **Words.** It keeps "coordinator", "worker", "leg", "brief", "push gate" and review-slices' words with spec lead's
   meanings, and says in one line that its coordinator decides nothing (narrower than spec lead's glossary entry). It
@@ -39,42 +39,66 @@ written for an agent checking its own work: the author starts fresh read-only re
   with a few placeholders (change, branch, review mode). The coordinator fills them in memory and pipes them to
   `worker-start --spec-file -`, so no brief is written into the repo. Alternative rejected: briefs inline in SKILL.md
   (loaded on every turn although used twice).
-- **Entry and state table** (first matching row wins):
+- **Resume first, then the state table.** The coordinator first looks for its Run in `run-list`: objective
+  `spec-relay <change> <branch>`; more than one match → ask the user which. With a Run, it binds it (`run-use`), reads
+  unread mail without consuming it (`check --peek`; `check --all` for recent history after a `/clear`) and the workers
+  (`worker-list`, `worker-show`). **A worker that has not exited owns the state**: the leg is that worker's leg, and
+  the coordinator waits for it or relays its pending question. It starts a new worker for a leg only when the earlier
+  one has exited; when liveness is unclear, it asks the user. The entry check (planning done and committed) runs only
+  on a fresh start, with no Run, so a worker's uncommitted edits never send a resumed change back to propose.
+- **Entry and state table**, used when no worker is live (first matching row wins):
 
   | State | Action |
   |---|---|
-  | change not found (active or archived) | stop, name it |
-  | planning artifacts not all done, or `openspec/changes/<change>/` uncommitted | stop: finish propose first |
+  | change not found (active or archived), or it lives in a registered store | stop, name it |
+  | fresh start: planning artifacts not all done, or not all committed | stop: finish propose first |
   | review-mode check fails (see below) | stop and ask |
-  | active, tasks not all ticked, or review not passed | apply leg (start or resume the apply worker) |
-  | active, review passed (or `no-review` and all tasks ticked), branch ahead of upstream | push gate 1 |
-  | active, branch not ahead of upstream | wait for CI of HEAD, then the archive leg |
-  | archived, branch ahead of upstream | push gate 2 (after the archive worker reports) |
-  | archived, branch not ahead of upstream | done |
+  | uncommitted changes under `openspec/` or the change's paths | stop, show `git status`, ask |
+  | active, apply `progress.remaining` > 0 | apply leg (start the apply worker) |
+  | active, all tasks done, ahead of the push target | push gate 1 if the apply worker reported ready, else apply leg |
+  | active, all tasks done, not ahead | CI of the pushed SHA, then the archive leg |
+  | archived and committed, ahead of the push target | push gate 2 if the archive worker reported ready, else archive leg |
+  | archived and committed, not ahead | done |
+  | behind or diverged from the push target | stop, show it, ask |
 
-  "Committed" = `git status --porcelain -- openspec/changes/<change>` prints nothing and `git ls-files` lists the
-  change's artifacts. "Review passed" = review-slices `status` says its next step is the user's go-ahead to push.
-  "Ahead" = `git rev-list --count @{upstream}..HEAD` > 0, or no upstream yet.
-- **Resume through Orca.** The Run is created with `--objective "<change>"`; a fresh coordinator finds it in
-  `run-list`, binds it with `run-use`, reads pending messages with `check` and live workers with `worker-list`. It
-  starts a new worker only when no live one exists for the leg.
+  "Planning done and committed" = every path in `openspec status --json` `artifactPaths.*.existingOutputPaths` for the
+  required artifacts is tracked (`git ls-files --error-unmatch`) and clean (`git status --porcelain`). Task counts come
+  from `openspec instructions apply --change <change> --json` (`progress`), not from parsing tasks.md. The **push
+  target** is the branch's upstream; with none, the coordinator asks the user for the remote and branch at push gate 1
+  and compares against that remote ref (all commits count as ahead when it does not exist yet). "Reported ready" =
+  the worker's `worker_done` names its HEAD SHA, each Verify's output, and (unless `no-review`) review-slices `status`
+  saying the next step is the user's go-ahead to push; after a `/clear` the coordinator finds that report with
+  `check --all`, or runs review-slices `status` itself, the same public command the push guard uses.
 - **Verbatim relay.** Workers ask with `orca orchestration ask --question "<full text>" [--options <csv>]`. The
   coordinator prints `<leg> worker asks:` followed by the text and options exactly, and sends the user's reply
-  exactly (Claude worker: `reply`; Codex worker: `send` to its dispatch). The worker, not the coordinator, folds an
-  answer that changes the plan into the change's artifacts, as openspec-apply-change already does.
+  exactly with `reply --id <message id>`; when the reply fails because the question already closed (a Codex worker's
+  ask closes when its turn ends), it sends the same text with `send` to that worker's dispatch. The worker, not the
+  coordinator, folds an answer that changes the plan into the change's artifacts, as openspec-apply-change already
+  does.
 - **Reviews inside the worker.** The briefs tell each worker to run review-slices on its own work before
   `worker_done`, settle findings as review-slices says, and ask the user (through the coordinator) where review-slices
   requires the user. The coordinator runs no reviewer.
 - **Review mode check.** REVIEW.md with a ```` ```review-slices ```` block present: `no-review` is refused.
   Absent and no `no-review`: stop and ask whether the user meant `no-review`. Absent and `no-review`: workers skip
   review-slices but still show each task's Verify output.
-- **Push gates.** The coordinator shows `git log --oneline @{upstream}..HEAD`, the worker's reported review and suite
-  result, and asks for the go-ahead for this push; on it, `git push <remote> <branch>`. A go-ahead covers one push.
-- **CI.** After push 1, the coordinator waits for every remote check of the pushed commit (for a GitHub remote,
-  `gh run list --commit <sha>` / `gh run watch`). A red check is shown to the user and stops the change. A repo with
-  no CI configured goes straight to archive.
+- **Push gates.** The coordinator shows the push target, the HEAD SHA, `git log --oneline <target>..HEAD`, and what
+  the worker reported (Verify output; review-slices' `status` lines, including its door line, unless `no-review`),
+  and asks for the go-ahead for pushing that SHA. Just before pushing it re-checks that HEAD is still that SHA (else
+  it asks again), then runs `git push --no-follow-tags <remote> <sha>:refs/heads/<branch>`. A go-ahead covers one
+  push. A push the review-slices guard refuses is shown to the user and sent to the worker to fix; the retry needs a
+  new go-ahead.
+- **CI.** After push 1, the coordinator waits for every check the remote reports for the pushed SHA (for a GitHub
+  remote, the commit's check runs and statuses: `gh api repos/{owner}/{repo}/commits/<sha>/check-runs` and
+  `.../status`). Pending waits; red stops the change and is shown to the user; unreadable results go to the user.
+  When the remote reports no check at all for the SHA, the coordinator asks the user whether to go on to archive
+  instead of judging that the repo has no CI.
 - **Sync at archive.** The archive brief tells the worker to choose "Sync now (recommended)" (or "Archive now" when
-  already synced) and to ask the user only in the four cases the spec names.
+  already synced, or go on when the change has no delta specs) and to ask the user in the four cases the spec names
+  and at any other point where openspec-archive-change itself stops or asks (for example a failed sync or a failed
+  validation after archiving).
+- **Worker start.** `worker-start --run <run> --spec-file - --task-title "<apply|archive> <change>" --worktree current
+  --agent <claude|codex> --model <id> --effort medium --keep-open --json`, with the brief on stdin. On first use of an
+  agent in a project the coordinator confirms the worker's approval setting is not full access.
 
 ## Risks / Trade-offs
 
@@ -84,8 +108,9 @@ written for an agent checking its own work: the author starts fresh read-only re
   spec-lead change that alters one names spec-relay in its impact.
 - [No audit trail of the user's answers] → accepted: the user answered them directly; answers that change the plan
   land in the change's artifacts by the worker.
-- ["No CI" misread when checks start late] → wait for the remote to report checks for the commit before deciding;
-  when unsure, ask the user.
+- [Checks that start late look like "no CI"] → the coordinator never decides "no CI": an empty check list goes to the
+  user.
+- [The user forgets `no-review` on a resume] → the review-mode check stops and asks again; nothing is skipped.
 - [Worker-run review costs the same tokens as before] → accepted: they leave the coordinator's context, which is the
   cost that grows over a whole change.
 

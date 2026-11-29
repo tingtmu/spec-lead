@@ -24,11 +24,12 @@ holds almost nothing.
 - Each worker runs review-slices on its own work, as review-slices is meant to be used; the coordinator runs no
   review and judges no review finding. `no-review` turns reviews off only in a repo without review-slices; a repo
   without a review-slices REVIEW.md and no `no-review` word stops and asks, never skipping reviews silently.
-- Two push gates (apply work, then archive), each pushed by the coordinator on the user's go-ahead for that push;
-  the archive leg starts only after every remote check of the first push is green.
+- Two push gates (apply work, then archive), each pushed by the coordinator on the user's go-ahead for that push
+  and SHA; the archive leg starts only after every remote check of the first push is green (no checks reported: the
+  user is asked).
 - The archive worker accepts openspec-archive-change's sync prompt (archive syncs delta specs) and asks the user only
-  when a capability is sync-blocked, the archive folder already exists, tasks are incomplete, or the change's strict
-  validation fails.
+  when a capability is sync-blocked, the archive folder already exists, tasks are incomplete, the change's strict
+  validation fails, or the archive skill stops or asks anywhere else.
 - Workers keep spec lead's defaults: apply on Claude Opus 5.5 at medium effort, archive on Codex gpt-6.1-terra at
   medium effort.
 
