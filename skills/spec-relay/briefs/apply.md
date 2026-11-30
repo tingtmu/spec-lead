@@ -14,6 +14,7 @@ Do:
 - With review-slices: before `worker_done`, review your own work with review-slices as its skill says, at the level
   and load its `status` computes, and settle every review finding as review-slices says (you fix, or reject with the
   reason; its reviewers rule on disputes). Do not push: stop when `status` says the next step is the user's go-ahead.
+  This task asks for the reviewers review-slices starts; start no other helpers.
 - With no-review: skip review-slices; the shown Verify output is the evidence.
 
 Questions: the user decides every fork you may not decide yourself (scope, a contradiction between tasks, design and

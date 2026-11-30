@@ -23,7 +23,8 @@ Do:
   as review-slices requires.
 - If tasks include a suite run, do not tick it: the suite runs on the archived tree, after this commit.
 - With review-slices: review your own work with review-slices before `worker_done`, settling review findings as it
-  says; stop when `status` says the next step is the user's go-ahead. With no-review: skip it.
+  says; stop when `status` says the next step is the user's go-ahead. This task asks for the reviewers review-slices
+  starts; start no other helpers. With no-review: skip it.
 
 Ask the user instead of choosing, in any of these cases, and do not commit until the user answers:
 - a capability is sync-blocked (the skill offers only "Archive without syncing" or "Cancel");
