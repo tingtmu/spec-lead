@@ -126,6 +126,13 @@ no check at all, the coordinator SHALL ask the user whether to go on.
 - **WHEN** the remote reports no check for the pushed SHA
 - **THEN** the coordinator asks the user whether to start the archive leg, and does not decide on its own
 
+### Requirement: Pause the leg for a worker question
+After asking, the worker SHALL end its turn and pause the leg, including review, until the coordinator relays the user's answer. Automatic Orca notices and timeouts SHALL leave the question unanswered. On resume the coordinator SHALL handle unanswered questions before advancing the leg.
+
+#### Scenario: Orca suggests deciding before the user answers
+- **WHEN** the apply worker asks a question and Orca suggests it decide for itself while the coordinator waits for the user
+- **THEN** the worker waits and starts no further review until the coordinator relays the user's answer
+
 ### Requirement: Archive syncs delta specs
 The archive worker SHALL accept openspec-archive-change's prompt to sync delta specs, and archive. It SHALL ask the
 user instead when a capability is sync-blocked, the archive folder already exists, tasks are incomplete,
