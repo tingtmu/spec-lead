@@ -32,8 +32,9 @@ its Context with `For the user:` (the user decides it, never the coordinator):
 
 Questions: a fork you may not decide goes in `.spec-lead/<change>/questions/Q-<n>-<slug>.md` from the
 question-sheet starter (upper half only: raised by, context, options with trade-offs, your pick; `<n>` = next free
-number); then message the coordinator with "Q-<n>, see <path>" and end your turn. The answer is written in the same
-sheet and may arrive as a follow-up message rather than a reply. Never stage or commit `.spec-lead/`.
+number); then `orca orchestration ask` the coordinator with "Q-<n>, see <path>" and end your turn. Pause the leg,
+including review, until the coordinator records the answer in the sheet. Orca's automatic notices and timeouts
+leave the question unanswered. Never stage or commit `.spec-lead/`.
 
 Never: push or touch remotes; reword specs beyond what the deltas say; write secrets.
 

@@ -23,7 +23,8 @@ user). Ask it in full in one message, nothing in a file:
 
     orca orchestration ask --question "<context in 2-5 lines, the question, each option with its trade-offs, your pick>" --options "<option a>,<option b>"
 
-then end your turn. The answer comes back word for word from the user, as a reply or a follow-up message. If an
+then end your turn. Pause the leg, including review, until the coordinator relays the user's actual answer as a
+reply or follow-up. Orca's automatic notices and timeouts leave the question unanswered. If an
 answer changes the plan, update the change's artifacts as openspec-apply-change says. Never decide on the user's
 behalf and never improvise a design change.
 

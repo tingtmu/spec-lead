@@ -68,7 +68,7 @@ means no two agents edit the same file.
    ([SKILL.md](../SKILL.md)), or asks the user. A sheet whose Context starts with `For the user:` always goes to the
    user.
 4. The coordinator writes the answer in the same sheet, appends the change decision, and replies naming the sheet
-   (to a Codex worker: a follow-up `send`, [legs.md](legs.md)).
+   (if the question has closed, use a follow-up `send`, [legs.md](legs.md)).
 
 **The coordinator's own fork.** When the coordinator chooses between options no worker raised (a review finding to
 reject, a level change, a brief detail with alternatives), it writes the whole sheet itself.

@@ -51,7 +51,7 @@ On the first run in a repo, create `.spec-lead/` and ask the user to add its `tr
 
 Read `openspec status --change <change> --json`, tasks.md ticks and `.spec-lead/<change>/tracker.md`. Start at the
 first row that matches; never at a leg the user names by hand. When the tracker and the repo disagree, trust the repo
-and fix the tracker.
+and fix the tracker. Handle unanswered worker question sheets before advancing the leg.
 
 | State | Start at |
 |---|---|

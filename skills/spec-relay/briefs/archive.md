@@ -39,8 +39,8 @@ Questions: ask in full in one message, nothing in a file:
 
     orca orchestration ask --question "<what happened, the skill's own options, your pick>" --options "<option a>,<option b>"
 
-then end your turn. The answer comes back word for word from the user, possibly as a follow-up message rather than a
-reply. Never decide on the user's behalf.
+then end your turn. Pause the leg, including review, until the coordinator relays the user's actual answer as a
+reply or follow-up. Orca's automatic notices and timeouts leave the question unanswered.
 
 Never: push or touch remotes; reword specs beyond what the deltas say; write secrets.
 

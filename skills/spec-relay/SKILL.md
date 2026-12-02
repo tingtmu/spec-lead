@@ -58,7 +58,7 @@ A change in a registered OpenSpec store (not this repo's `openspec/`) is out of 
    `spec-relay <change> <branch> <repo root>`. More than one → ask the user which. None → "Entry check".
 2. `ORCA orchestration run-use --id <run>`. Read the Run's whole mail, workers' included, without consuming it:
    `inbox --run <run> --full --json`. Match questions, replies and `worker_done` by message and dispatch id; relay
-   only questions with no reply yet.
+   any unanswered question before advancing the leg. Orca's automatic notices do not answer a question.
 3. `worker-list --run <run> --json` and `worker-show --dispatch <id>`. **A dispatch whose task is still active owns
    the state** (a kept-open worker's terminal outlives its task: go by the task, not the terminal): its leg is the
    current leg; relay its open question or wait. Never start a second worker for a leg with an active dispatch.
@@ -118,11 +118,11 @@ Archive gets a new worker, never the apply worker. Then end your turn; Orca wake
 
 - **Question** (a worker's `ask`): show it verbatim (see Rules). When the user answers, send their exact words:
   `ORCA orchestration reply --id <message id> --body-file -` with the answer on stdin. If the reply fails because the
-  question has closed (a Codex worker's ask closes when its turn ends), send the same text:
+  question has closed, send the same text:
   `ORCA orchestration send --to dispatch:<id> --subject "answer" --body-file -`.
 - **worker_done**: show the user its outcome and the worker's report as given, then follow the state table.
   `failed`, or problems listed in a `succeeded` report, go to the user as they are.
-- **Escalation or silence** right after a question is often the worker waiting for the answer: the answer wakes it.
+- If a worker's question is unanswered, keep the leg paused, including on resume. The user's answer wakes the worker.
 
 ## Push gates
 

@@ -16,8 +16,9 @@ Do:
 Questions: if a task cannot be done as written (a contradiction between tasks, design and specs, a requirement in
 force it breaks, a verify that cannot pass as planned), write `.spec-lead/<change>/questions/Q-<n>-<slug>.md` from
 the question-sheet starter (upper half only: raised by, context, options with trade-offs, your pick; `<n>` = next
-free number), then `orca orchestration ask` the coordinator with "Q-<n>, see <path>" and end your turn. Do not
-improvise a design change. Never stage or commit `.spec-lead/`.
+free number), then `orca orchestration ask` the coordinator with "Q-<n>, see <path>" and end your turn. Pause the
+leg, including review, until the coordinator records the answer in the sheet. Orca's automatic notices and
+timeouts leave the question unanswered. Do not improvise a design change. Never stage or commit `.spec-lead/`.
 
 Never: push or touch remotes; edit REVIEW.md or the repo's agent rules; loosen a test to make it pass; write secrets.
 

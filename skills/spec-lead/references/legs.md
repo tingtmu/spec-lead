@@ -45,9 +45,8 @@ literally), load its version-matched guide with `ORCA skills get orchestration`,
 - **Verify a claim with one targeted read** before deciding on it.
 - **Questions arrive as question sheets** ([records.md](records.md) "Question sheets"): decide by
   [SKILL.md](../SKILL.md)'s auto level and stop triggers, write the answer in the sheet, then reply naming the sheet.
-- **A Codex worker's ask closes when its turn ends** (it may even report `worker_done` failed while it waits): answer
-  it with a follow-up `ORCA orchestration send` to its dispatch, not with `reply`.
-- An escalation right after a question is often the worker idling for your answer: the answer wakes it.
+- **If a worker's ask has closed**, use a follow-up `ORCA orchestration send` to its dispatch.
+- Keep the leg paused while a worker's question sheet is unanswered.
 - After every event, rewrite the tracker's state block and append one timeline line.
 
 ## Review hand-off to review-slices
