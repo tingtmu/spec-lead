@@ -1,9 +1,10 @@
 ## ADDED Requirements
 
 ### Requirement: The user's session carries the apply leg
-The user SHALL start spec-relay as `/spec-relay <change>` in their own agent session. That session SHALL be the
-apply leg's worker: it SHALL apply the change with openspec-apply-change, ask the user its questions directly in the
-session, and hold push gate 1. spec-relay SHALL start no coordinator and use no Orca Run, task, ask or reply.
+The user SHALL start spec-relay as `/spec-relay <change>` in their own agent session. That session SHALL carry the
+apply leg itself: it SHALL apply the change with openspec-apply-change, ask the user its questions directly in the
+session, and hold push gate 1. spec-relay SHALL start no coordinator and use no Orca Run, task, ask or reply to
+connect the legs; reviewers that review-slices starts are not affected.
 
 #### Scenario: Question during apply
 - **WHEN** task 2.1 conflicts with design.md during apply
@@ -12,18 +13,23 @@ session, and hold push gate 1. spec-relay SHALL start no coordinator and use no 
 
 #### Scenario: No coordinator
 - **WHEN** a change goes through apply and archive with spec-relay
-- **THEN** no Orca Run or task was created for it, and the only agents were the user's session and one archive
-  worker
+- **THEN** no Orca Run or task was created to connect the legs, and the only writers were the user's session and one
+  archive worker
 
 ### Requirement: Resume from the repo
-A new `/spec-relay <change>` SHALL pick up from repo state alone: when tasks remain, it SHALL continue the apply leg;
-when all tasks are done and the apply work is not pushed, push gate 1; when the apply work is pushed and the change
-is not archived, it SHALL run the CI handoff; when the change is archived, it SHALL tell the user the archive leg is
-the archive worker's (or done, when nothing is ahead of the push target).
+A new `/spec-relay <change>` SHALL pick up from repo state: tasks remain → apply leg; tasks done, HEAD not pushed →
+push gate 1; pushed, not archived → CI handoff; archived, not pushed → push gate 2; archived and pushed → done. Before
+a CI handoff or push gate 2 it SHALL ask the user whether an archive worker is already running. A behind, diverged or
+ambiguous push target SHALL stop it to ask the user.
 
 #### Scenario: Session closed while CI ran
 - **WHEN** the user pushed at gate 1, closed the session, and runs `/spec-relay add-export` in a new one
-- **THEN** the session runs the CI handoff for the pushed SHA instead of applying again
+- **THEN** the session asks whether an archive worker is already running and, when none is, runs the CI handoff for
+  the pushed SHA instead of applying again
+
+#### Scenario: Archive worker closed before gate 2
+- **WHEN** the change is archived and committed but not pushed, and the user says no archive worker is running
+- **THEN** the session re-runs the archive brief's checks for the current HEAD and holds push gate 2
 
 ### Requirement: Review mode from REVIEW.md
 spec-relay SHALL take no `no-review` argument. When REVIEW.md has a review-slices block, both legs SHALL run
@@ -35,23 +41,23 @@ review-slices; when it has none, both legs SHALL skip it and the shown Verify ou
 
 ### Requirement: Two push gates, each held by its leg
 Every change SHALL have two push gates: gate 1 for the proposal and apply work, held by the user's session, and
-gate 2 for the archive, held by the archive worker. At each, the agent SHALL show the push target, the HEAD SHA, the
-commits to push and its Verify (and, reviews on, review-slices `status`) output, ask for the go-ahead for that SHA,
-and push only that SHA on it, never with tags and never forced. A go-ahead SHALL cover one push.
+gate 2 for the archive, held by the archive worker. At each, the agent SHALL show the push target, HEAD SHA, commits
+and that SHA's Verify (and review) output, and push only that SHA, never with tags or forced, on the go-ahead for it.
+A go-ahead SHALL cover one push.
 
 #### Scenario: HEAD moved after the go-ahead
 - **WHEN** a new commit lands after the user gave the go-ahead for SHA `abc123`
-- **THEN** the agent does not push and asks for a go-ahead for the new SHA
+- **THEN** the agent does not push, re-runs the checks for the new SHA and asks for a new go-ahead
 
 #### Scenario: Archive ready, no go-ahead
 - **WHEN** the archive worker has committed the archive and the user has not answered push gate 2
 - **THEN** nothing is pushed
 
 ### Requirement: CI handoff by script
-After push 1, the user's session SHALL run the relay-archive script for the pushed SHA. The script SHALL wait up
-to 60 minutes for every check the remote reports for that SHA, and only when all are green SHALL start a new archive
-worker in the same worktree with the filled archive brief. Each outcome SHALL have its own exit code. After a launch
-the session SHALL tell the user to switch to the archive worker's tab; its job is then done.
+After push 1, the user's session SHALL run the relay-archive script for the pushed SHA. The script SHALL poll that
+SHA's remote checks every 30 seconds for up to 60 minutes, and start one archive worker in the same worktree only
+when all are green (or the user approved going on without checks) and HEAD is still that SHA in a clean worktree.
+Each outcome SHALL have its own exit code. After a launch the session SHALL send the user to the worker's tab.
 
 #### Scenario: Red check
 - **WHEN** a remote check of push 1 fails
@@ -59,8 +65,16 @@ the session SHALL tell the user to switch to the archive worker's tab; its job i
   it and returns to push gate 1
 
 #### Scenario: No checks reported
-- **WHEN** the remote reports no check for the pushed SHA
+- **WHEN** the remote still reports no check for the pushed SHA after a short grace period
 - **THEN** the session asks the user whether to start the archive leg, and the script launches it only when told to
+
+#### Scenario: Unreadable CI or failed launch
+- **WHEN** the checks cannot be read, or Orca does not confirm the launch and the delivered brief
+- **THEN** the script exits with its own code, the session shows the error, and no handoff is reported
+
+#### Scenario: HEAD moved during CI
+- **WHEN** HEAD is no longer the pushed SHA, or the worktree is dirty, when checks turn green
+- **THEN** the script launches nothing and exits with its own code
 
 #### Scenario: Timeout
 - **WHEN** checks are still pending after 60 minutes
@@ -120,7 +134,7 @@ user instead when a capability is sync-blocked, the archive folder already exist
 
 ### Requirement: Workers per leg
 The apply leg SHALL run in the user's own session, on whatever agent the user chose. The archive leg SHALL run in a
-new worker that the script starts, on Codex gpt-6.1-terra at medium effort unless the script is told another agent,
+new worker that the script starts, on Codex gpt-6.2-sol at medium effort unless the script is told another agent,
 model or effort.
 
 #### Scenario: Archive after apply

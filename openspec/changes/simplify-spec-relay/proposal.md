@@ -1,10 +1,10 @@
 ## Why
 
-spec-relay is human in the loop, yet it runs a coordinator whose whole job is relaying: it starts workers through
+spec-relay keeps the user in the loop, yet it runs a coordinator whose whole job is relaying: it starts workers through
 Orca Runs, passes every question word for word, and resumes from Orca Run and inbox state. That relay is the
 heaviest and least reliable part of the skill, and it buys nothing when the user is already present. The only
-mechanical link between the two legs is "wait for green CI, then start the archive agent", which a script does
-better than an agent.
+link between the two legs is "wait for green CI, then start the archive agent", which a script does
+more reliably than an agent.
 
 ## What Changes
 
