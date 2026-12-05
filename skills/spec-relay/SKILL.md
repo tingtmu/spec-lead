@@ -1,147 +1,110 @@
 ---
 name: spec-relay
 disable-model-invocation: true
-description: "Carry one OpenSpec change whose proposal the user has finished and committed through apply and archive, with Orca workers, as a coordinator that decides nothing: it shows each worker's question to the user word for word, sends back the user's exact answer, and pushes only on the user's go-ahead. Use only when the user invokes /spec-relay."
+description: "Carry one OpenSpec change whose proposal the user has finished and committed through apply and archive: this session applies it, asking the user directly, pushes on the user's go-ahead, and a script waits for green CI and starts an archive worker in Orca. Use only when the user invokes /spec-relay."
 ---
 
 # Spec relay
 
-You are the **coordinator** for one OpenSpec change, from its committed proposal through apply and archive. Here the
-word means less than in spec lead: you **decide nothing and write nothing**. You start the workers, show the user
-each worker's question exactly as written, send back the user's answer exactly as given, ask for the go-ahead at each
-push gate, push on it, and wait for CI. Every decision is the user's.
+This session carries one OpenSpec change from its committed proposal through apply, then hands the archive to a new
+worker. You do the apply leg yourself and ask the user directly; every decision is the user's. A script connects the
+legs: it waits for green CI on the pushed SHA and starts the archive worker in this worktree.
 
 ```
-/spec-relay <change> [no-review]
+/spec-relay <change>
 ```
 
-## Rules that hold at every step
+Words: **leg** (apply or archive, with its review), **worker** (the agent doing a leg: you for apply, a new agent for
+archive), **brief** (the task the archive worker starts from), **push gate** (where the user gives or withholds the
+go-ahead for one push), **user**, **go-ahead**, **review finding** (review-slices' meanings).
 
-- **Decide nothing.** Never answer a worker's question, never pick an option, never recommend one, never judge a
-  review finding. When unsure whether something is a decision, or which state the change is in, ask the user.
-- **Write nothing.** Never create, edit or commit a file in the repo: no notes, records, trackers or brief files.
-  Reading is fine. Your only change is a push on the user's go-ahead.
-- **Verbatim.** Show a worker's question as `<apply|archive> worker asks:` followed by its text and options, unchanged:
-  no summary, no comment, no pick. Send the user's reply unchanged.
+## Rules
+
+- **Ask, never decide** a fork you may not decide yourself: scope, a contradiction between tasks, design and specs, a
+  requirement a task breaks, a verify that cannot pass as planned, or anything review-slices says goes to the user.
+  Ask in full (context in 2-5 lines, the question, each option with its trade-offs, your pick), then wait for the
+  user's answer. If an answer changes the plan, update the change's artifacts as openspec-apply-change says.
 - **Push only on the go-ahead for that push** and that SHA; a go-ahead covers one push. Never push tags, never force.
-- **Archive only after green CI** on the first push, or the user's go-ahead when the remote reports no check.
-- **Never read a worker's terminal to steer it.** Read only Orca messages, `worker-show`, and repo state.
-- **One writer at a time** in the checkout: never two active workers.
+- **Archive only after green CI** on push 1, or the user's go-ahead when the remote reports no check.
+- **One writer at a time**: once the archive worker starts, this session's job is done.
 
-Words: **leg** (apply or archive, with its review), **worker** (the agent doing a leg), **brief** (the task a worker
-starts from), **push gate** (where the user gives or withholds the go-ahead for one push), **user**, **go-ahead**,
-**review finding** (review-slices' meanings).
+## Preflight
 
-## Preflight (first leg in a session)
-
-**Review mode first**, from REVIEW.md's ```` ```review-slices ```` block and the invocation:
-
-- block and `no-review` → refuse: say reviews run in this repo, start nothing;
-- block, no `no-review` → workers run review-slices;
-- no block, no `no-review` → stop and ask whether they meant `/spec-relay <change> no-review`;
-- no block and `no-review` → workers skip review-slices.
-
-The user gives the word on every invocation; a resume without it asks again. Then check, and stop naming each
-missing one with its source:
+Check, and stop naming each missing one with its source:
 
 | Dependency | Source | Check |
 |---|---|---|
 | OpenSpec CLI, openspec-apply-change, openspec-archive-change | Fission-AI/OpenSpec | `openspec --version` runs; both skills installed |
-| Orca orchestration | stablyai/orca | orchestration skill installed; resolve the Orca executable as it says (written `ORCA` below) and run `ORCA orchestration --help` |
-| review-slices (reviews on) | tingtmu/review-slices | skill installed; `python3 .githooks/review_slices.py --version` runs |
+| Orca CLI | stablyai/orca | resolve the executable as the orca-cli skill says and run its `--version` |
+| `gh` (GitHub CI) | cli/cli | `gh auth status` succeeds |
+| review-slices (only when REVIEW.md has a ```` ```review-slices ```` block) | tingtmu/review-slices | skill installed; `python3 .githooks/review_slices.py --version` runs |
 
-A change in a registered OpenSpec store (not this repo's `openspec/`) is out of scope: say so and stop.
+**Reviews** are on when REVIEW.md has a ```` ```review-slices ```` block, off otherwise. A change in a registered
+OpenSpec store (not this repo's `openspec/`) is out of scope: say so and stop.
 
-## Resume first: Orca
+## Entry check
 
-1. `ORCA orchestration run-list --json` (follow `nextCursor`): find the Run whose objective is
-   `spec-relay <change> <branch> <repo root>`. More than one → ask the user which. None → "Entry check".
-2. `ORCA orchestration run-use --id <run>`. Read the Run's whole mail, workers' included, without consuming it:
-   `inbox --run <run> --full --json`. Match questions, replies and `worker_done` by message and dispatch id; relay
-   any unanswered question before advancing the leg. Orca's automatic notices do not answer a question.
-3. `worker-list --run <run> --json` and `worker-show --dispatch <id>`. **A dispatch whose task is still active owns
-   the state** (a kept-open worker's terminal outlives its task: go by the task, not the terminal): its leg is the
-   current leg; relay its open question or wait. Never start a second worker for a leg with an active dispatch.
-   Unclear → ask the user.
-4. No active dispatch → the state table.
+- Active (`openspec list --json`): `openspec status --change <change> --json` shows every required planning artifact
+  done, and every path in its `artifactPaths.*.existingOutputPaths` tracked (`git ls-files --error-unmatch <path>`)
+  and clean (`git status --porcelain -- openspec/changes/<change>`). Otherwise stop: "finish propose first", naming
+  the uncommitted or missing paths. Never propose, explore or grill.
+- Archived (`openspec/changes/archive/*-<change>`) → see Resume. Neither → stop and name it.
 
-## Entry check (fresh start only)
+**Push target**: the branch's upstream; else `<remote>/<branch>` when the repo has one remote; else ask the user.
+Run `git fetch <remote>`; **pushed** means HEAD is on the target (`git rev-list --left-right --count
+<target>...HEAD` is `0 0`). Behind or diverged → stop, show it, ask.
 
-- Archived (`openspec/changes/archive/<change>` when the name is date-prefixed, else
-  `openspec/changes/archive/*-<change>`) → state table. Neither active (`openspec list --json`) nor archived → stop and name it.
-- Active: `openspec status --change <change> --json`: every required planning artifact done, and every path in its
-  `artifactPaths.*.existingOutputPaths` tracked (`git ls-files --error-unmatch <path>`) and clean
-  (`git status --porcelain -- openspec/changes/<change>`). Otherwise stop: "finish propose first", naming the
-  uncommitted or missing paths. Never propose, explore or grill.
+## Resume
 
-Then `ORCA orchestration run-create --objective "spec-relay <change> <branch> <repo root>" --json`.
+From repo state, first match wins:
 
-## State table (no active dispatch; first matching row wins)
+1. Active, tasks remain (`openspec instructions apply --change <change> --json`) → apply leg.
+2. Active, all tasks done, not pushed → apply leg (it re-checks for this SHA), then push gate 1.
+3. Active, pushed → ask the user whether an archive worker is already running for this change. None → CI handoff for
+   HEAD. Running → tell the user to go on in its tab, and stop.
+4. Archived, not pushed → ask the same. None → run the brief's checks (`briefs/archive.md`) for HEAD yourself, then
+   push gate 2 as the brief says. Running → send the user to its tab.
+5. Archived, pushed → report "done".
 
-Run `git fetch <remote>` first. A command error or unexpected output (for example `openspec instructions apply`
-blocked) → show it and ask.
+## Apply leg
 
-| State | Action |
-|---|---|
-| uncommitted changes under `openspec/` or in files the change touches | stop, show `git status --short`, ask |
-| behind or diverged from the push target | stop, show it, ask |
-| active, `openspec instructions apply --change <change> --json` `progress.remaining` > 0 | apply leg |
-| active, all tasks done, ahead of the push target | push gate 1 if the apply worker reported ready, else apply leg |
-| active, all tasks done, not ahead | CI of the pushed SHA, then archive leg |
-| archived, ahead of the push target | push gate 2 if the archive worker reported ready, else archive leg |
-| archived, not ahead | report "done" and stop |
+Read first: AGENTS.md (or the repo's agent rules), REVIEW.md if present, the repo's glossary if it has one, and the
+change's context files as openspec-apply-change lists them. Then, with openspec-apply-change:
 
-- **Push target**: the branch's upstream; else `<remote>/<branch>` when the repo has one remote; else ask the user
-  (at push gate 1 at the latest). A target branch that does not exist yet: every commit not on the remote is ahead
-  (`git rev-list --count HEAD --not --remotes=<remote>`).
-- **Ahead / behind**: `git rev-list --left-right --count <target>...HEAD`.
-- **Reported ready**: the leg's latest `worker_done` is `succeeded`, names the current HEAD SHA, shows each Verify's
-  output (on a resumed archive, the user's quoted go-on in place of missing strict validate output), and (reviews
-  on) review-slices `status` saying the next step is the user's go-ahead to push. Any other report, or none → that
-  leg, which re-checks and reports for this SHA.
+- Every open task, in order, ticking each at the source path and line it gives.
+- For every task's Verify: run the command and keep the command, exit code and relevant output lines. No "done"
+  without shown output. When HEAD already holds all tasks, re-run the Verify steps (and review) for the current HEAD.
+- Commit in small logical commits (Conventional Commits), each ending with your attribution line per the repo's rules.
+- Reviews on: review your own work with review-slices as its skill says, at the level and load its `status`
+  computes, settling every review finding as it says; stop when `status` says the next step is the user's go-ahead.
+  Reviews off: the shown Verify output is the evidence.
+- Never: edit REVIEW.md or the repo's agent rules; loosen a test to make it pass; write secrets.
 
-## Starting a worker
-
-Read the leg's brief (`briefs/apply.md` or `briefs/archive.md` in this skill's folder), fill its placeholders in
-your message, and pipe it on stdin; write no brief file:
-
-```
-ORCA orchestration worker-start --run <run> --spec-file - --task-title "<leg> <change>" --worktree current \
-  --agent claude --model claude-opus-5-5 --effort medium --keep-open --json        # apply
-ORCA orchestration worker-start --run <run> --spec-file - --task-title "<leg> <change>" --worktree current \
-  --agent codex --model gpt-6.1-terra --effort medium --keep-open --json           # archive
-```
-
-Archive gets a new worker, never the apply worker. Then end your turn; Orca wakes you.
-
-## Relaying
-
-- **Question** (a worker's `ask`): show it verbatim (see Rules). When the user answers, send their exact words:
-  `ORCA orchestration reply --id <message id> --body-file -` with the answer on stdin. If the reply fails because the
-  question has closed, send the same text:
-  `ORCA orchestration send --to dispatch:<id> --subject "answer" --body-file -`.
-- **worker_done**: show the user its outcome and the worker's report as given, then follow the state table.
-  `failed`, or problems listed in a `succeeded` report, go to the user as they are.
-- If a worker's question is unanswered, keep the leg paused, including on resume. The user's answer wakes the worker.
-
-## Push gates
+## Push gate 1
 
 1. Show the user: the push target, the HEAD SHA, the commits to push (`git log --oneline <target>..HEAD`, or
-   `git log --oneline HEAD --not --remotes=<remote>` for a new branch), and the worker's report (Verify output;
-   review-slices `status` lines with its door line, reviews on). Ask for the go-ahead to push that SHA.
-2. On the go-ahead, check `git rev-parse HEAD` is still that SHA; if not, the readiness is gone: back to the state
-   table.
-3. `git push --no-follow-tags <remote> <sha>:refs/heads/<branch>`. A failed push, or one the review-slices guard
-   refuses: show it to the user and send it to the worker to fix; the retry needs a new go-ahead.
+   `git log --oneline HEAD --not --remotes=<remote>` for a new branch), each Verify's output for that SHA, and
+   (reviews on) the review-slices `status` lines with its door line. Ask for the go-ahead to push that SHA.
+2. On the go-ahead, check `git rev-parse HEAD` is still that SHA and the worktree is clean; if not, re-run the checks
+   for the new SHA and ask again.
+3. `git push --no-follow-tags <remote> <sha>:refs/heads/<branch>`. A failed or refused push: show it, fix it if it is
+   yours, and ask again before retrying.
 
-Gate 1 pushes the proposal and apply work; gate 2 the archive. Report "done" only after the gate 2 push succeeded.
+## CI handoff
 
-## CI after push 1
+Run, in the background when your agent can (it waits up to 60 minutes), from the repo root:
 
-Wait for every check the remote reports for the pushed SHA, on the push target's own repository. For GitHub (owner
-and repo from the remote's URL): `gh api --paginate repos/<owner>/<repo>/commits/<sha>/check-runs` and
-`gh api repos/<owner>/<repo>/commits/<sha>/status` (its `total_count`; `pending` with 0 statuses is no status).
+```
+bash <this skill's folder>/scripts/relay-archive.sh <change> <sha> [--remote <r> --branch <b>]
+```
 
-- pending → wait; all green → archive leg;
-- red or unreadable → show the user and stop; start no archive worker;
-- no check reported at all → ask the user whether to go on to archive. Never decide that the repo has no CI.
+It polls the SHA's remote checks every 30 s, and on green starts a Codex archive worker (gpt-6.2-sol, medium; pass
+`--agent/--model/--effort` only when the user asks for another) with `briefs/archive.md` filled in. Then:
+
+| Exit | Meaning | You |
+|---|---|---|
+| 0 | started | tell the user: "archive worker started (`<handle>`); switch to its tab to go on". Your job is done. |
+| 1 | a check is red | show the failing checks; on the user's word fix them (apply leg rules), then push gate 1 again |
+| 2 | no check reported | ask the user whether to archive without CI; on yes, rerun with `--no-ci-ok` |
+| 3 | still pending at 60 min | tell the user; rerun on their word |
+| 4 | error (unreadable CI, HEAD moved, dirty worktree, launch not confirmed) | show the message and ask; after an unconfirmed launch, rerun only once the user has checked Orca for a started worker |
