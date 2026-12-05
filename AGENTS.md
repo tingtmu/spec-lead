@@ -22,7 +22,7 @@ spec-relay restates the few words it uses in its own SKILL.md, since it may be i
 - The soul has invariants (no project may loosen them) and defaults (a project may replace them). Keep the two
   visibly separate.
 - spec lead depends on openspec, review-slices, Orca orchestration, grilling and openspec-explore; spec-relay on
-  openspec, the Orca CLI, `gh` and (when a repo uses it) review-slices. Reference them; never copy their content or depend on their
+  openspec, the Orca CLI, `gh`, `python3` and (when a repo uses it) review-slices. Reference them; never copy their content or depend on their
   private internals (for example review-slices script functions).
 
 ## Guardrails

@@ -131,7 +131,7 @@ Critical or escalated review).
 
 Use spec relay instead of spec lead when you have finished explore (if needed) and committed the proposal yourself,
 since those need you most, and want apply and archive carried with as few tokens as possible. There is **no
-coordinator** and nothing is recorded: no `.spec-lead/` folder, question sheets, decision logs, tracker or gate
+coordinator** and no relay records: no `.spec-lead/` folder, question sheets, decision logs, tracker or gate
 packets. You run it in your own agent session, which applies the change and asks you directly; a script connects
 the legs.
 
@@ -152,8 +152,8 @@ the legs.
 - **Archive syncs** delta specs, asking you only when a capability is sync-blocked, the archive folder exists,
   tasks are incomplete, strict validation fails, or the archive skill stops anywhere else.
 
-Dependencies: OpenSpec CLI with its apply and archive skills, the Orca CLI, `gh`, and review-slices when the repo
-uses it.
+Dependencies: OpenSpec CLI with its apply and archive skills, the Orca CLI, `gh`, `python3`, and review-slices when
+the repo uses it.
 
 ## Dependencies
 

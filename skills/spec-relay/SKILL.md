@@ -36,7 +36,7 @@ Check, and stop naming each missing one with its source:
 |---|---|---|
 | OpenSpec CLI, openspec-apply-change, openspec-archive-change | Fission-AI/OpenSpec | `openspec --version` runs; both skills installed |
 | Orca CLI | stablyai/orca | resolve the executable as the orca-cli skill says and run its `--version` |
-| `gh` (GitHub CI) | cli/cli | `gh auth status` succeeds |
+| `gh` (GitHub CI), `python3` (reads Orca's receipt) | cli/cli, python.org | `gh auth status` succeeds; `python3 --version` runs |
 | review-slices (only when REVIEW.md has a ```` ```review-slices ```` block) | tingtmu/review-slices | skill installed; `python3 .githooks/review_slices.py --version` runs |
 
 **Reviews** are on when REVIEW.md has a ```` ```review-slices ```` block, off otherwise. A change in a registered
@@ -48,11 +48,13 @@ OpenSpec store (not this repo's `openspec/`) is out of scope: say so and stop.
   done, and every path in its `artifactPaths.*.existingOutputPaths` tracked (`git ls-files --error-unmatch <path>`)
   and clean (`git status --porcelain -- openspec/changes/<change>`). Otherwise stop: "finish propose first", naming
   the uncommitted or missing paths. Never propose, explore or grill.
-- Archived (`openspec/changes/archive/*-<change>`) → see Resume. Neither → stop and name it.
+- Archived (`openspec/changes/archive/<change>` when the name is date-prefixed, else exactly one
+  `openspec/changes/archive/YYYY-MM-DD-<change>`) → see Resume. Several matches → ask. Neither → stop and name it.
 
 **Push target**: the branch's upstream; else `<remote>/<branch>` when the repo has one remote; else ask the user.
 Run `git fetch <remote>`; **pushed** means HEAD is on the target (`git rev-list --left-right --count
-<target>...HEAD` is `0 0`). Behind or diverged → stop, show it, ask.
+<target>...HEAD` is `0 0`). A target branch that does not exist on the remote yet is not pushed; a failed lookup →
+show it and ask. Behind or diverged → stop, show it, ask. Pass the same remote and branch to the script.
 
 ## Resume
 
@@ -60,10 +62,12 @@ From repo state, first match wins:
 
 1. Active, tasks remain (`openspec instructions apply --change <change> --json`) → apply leg.
 2. Active, all tasks done, not pushed → apply leg (it re-checks for this SHA), then push gate 1.
-3. Active, pushed → ask the user whether an archive worker is already running for this change. None → CI handoff for
+3. Active, pushed → ask the user whether an archive worker or a CI handoff is already running for this change. None → CI handoff for
    HEAD. Running → tell the user to go on in its tab, and stop.
-4. Archived, not pushed → ask the same. None → run the brief's checks (`briefs/archive.md`) for HEAD yourself, then
-   push gate 2 as the brief says. Running → send the user to its tab.
+4. Archived, not pushed → ask the same. None → finish the archive leg yourself for the current HEAD as
+   `briefs/archive.md`'s already-archived path says (check the archive path, `openspec validate --specs`,
+   `openspec list`, the archive commit and, reviews on, review-slices), then push gate 2 as the brief says.
+   Running → send the user to its tab.
 5. Archived, pushed → report "done".
 
 ## Apply leg
@@ -95,7 +99,7 @@ change's context files as openspec-apply-change lists them. Then, with openspec-
 Run, in the background when your agent can (it waits up to 60 minutes), from the repo root:
 
 ```
-bash <this skill's folder>/scripts/relay-archive.sh <change> <sha> [--remote <r> --branch <b>]
+bash <this skill's folder>/scripts/relay-archive.sh <change> <sha> --remote <remote> --branch <branch>
 ```
 
 It polls the SHA's remote checks every 30 s, and on green starts a Codex archive worker (gpt-6.2-sol, medium; pass
@@ -107,4 +111,4 @@ It polls the SHA's remote checks every 30 s, and on green starts a Codex archive
 | 1 | a check is red | show the failing checks; on the user's word fix them (apply leg rules), then push gate 1 again |
 | 2 | no check reported | ask the user whether to archive without CI; on yes, rerun with `--no-ci-ok` |
 | 3 | still pending at 60 min | tell the user; rerun on their word |
-| 4 | error (unreadable CI, HEAD moved, dirty worktree, launch not confirmed) | show the message and ask; after an unconfirmed launch, rerun only once the user has checked Orca for a started worker |
+| 4 | error (bad arguments, unreadable CI, another handoff running, HEAD moved, dirty worktree, launch not confirmed) | show the message and ask; after an unconfirmed launch, rerun only once the user has checked Orca for a started worker |

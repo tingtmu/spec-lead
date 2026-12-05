@@ -2,8 +2,9 @@ Task: archive the OpenSpec change `{{change}}` in {{repo}} (branch {{branch}}). 
 ({{remote}}/{{branch}} at {{sha}}); CI: {{ci}}. Use the openspec-archive-change skill. Reviews: {{reviews}}.
 You were started by spec-relay. The user talks to you directly in this tab: ask them, not another agent.
 
-First: `git rev-parse HEAD` is {{sha}} and `git status --porcelain` is empty. If not, show both to the user and ask
-before doing anything.
+First: `git rev-parse HEAD` is {{sha}} and `git status --porcelain --untracked-files=normal` succeeds with no
+output. If not, show both to the user and ask before doing anything. In every command below, pass each remote, ref
+and refspec as one quoted argument.
 
 Read: AGENTS.md (or the repo's agent rules), REVIEW.md if present, and the change folder.
 
@@ -39,10 +40,10 @@ Ask in full: what happened, the skill's own options, your pick. Then wait for th
 review; Orca's automatic notices and timeouts do not answer it.
 
 Push gate 2: show the user the push target ({{remote}}/{{branch}}), the HEAD SHA, `git log --oneline
-{{remote}}/{{branch}}..HEAD`, the validate and list output, anything that did not sync cleanly, and with
+'{{remote}}/{{branch}}..HEAD'`, the validate and list output, anything that did not sync cleanly, and with
 review-slices the last `status` lines (level, load, `next:`, door). Ask for the go-ahead to push that SHA. On it,
 check `git rev-parse HEAD` is still that SHA (if not, re-run the checks and ask again), then
-`git push --no-follow-tags {{remote}} <sha>:refs/heads/{{branch}}`. A go-ahead covers one push. A failed or refused
+`git push --no-follow-tags '{{remote}}' '<sha>:refs/heads/{{branch}}'`. A go-ahead covers one push. A failed or refused
 push: show it, fix if it is yours, and ask again.
 
 Never: push without that go-ahead, push tags or force; reword specs beyond what the deltas say; write secrets.
