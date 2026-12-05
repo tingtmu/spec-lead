@@ -3,8 +3,8 @@
 Source repo of **spec lead**, a personal agent skill (one user) that carries an OpenSpec change through its legs
 with a coordinator and Orca workers. Published as `npx skills add tingtmu/spec-lead`, which ships two skills:
 `skills/spec-lead/` (SKILL.md, references/, starters/, scripts/) and its lighter sibling `skills/spec-relay/`
-(apply and archive only, a coordinator that decides and records nothing; SKILL.md, briefs/). Each skill folder is
-self-contained: neither links to the other's files.
+(apply and archive only: the user's session applies, a script hands off to an archive worker; SKILL.md, briefs/,
+scripts/). Each skill folder is self-contained: neither links to the other's files.
 
 ## Words
 
@@ -22,7 +22,7 @@ spec-relay restates the few words it uses in its own SKILL.md, since it may be i
 - The soul has invariants (no project may loosen them) and defaults (a project may replace them). Keep the two
   visibly separate.
 - spec lead depends on openspec, review-slices, Orca orchestration, grilling and openspec-explore; spec-relay on
-  openspec, Orca orchestration and review-slices. Reference them; never copy their content or depend on their
+  openspec, the Orca CLI, `gh` and (when a repo uses it) review-slices. Reference them; never copy their content or depend on their
   private internals (for example review-slices script functions).
 
 ## Guardrails

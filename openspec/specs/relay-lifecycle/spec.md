@@ -2,8 +2,9 @@
 
 ## Purpose
 
-Defines how the spec-relay skill carries one OpenSpec change from a committed proposal through apply and archive,
-with a coordinator that decides and records nothing and leaves every decision to the user.
+Defines how the spec-relay skill carries one OpenSpec change from a committed proposal through apply and archive:
+the user's own session applies it, a script hands it to an archive worker after green CI, and every decision is the
+user's.
 
 ## Requirements
 

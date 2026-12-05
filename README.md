@@ -8,8 +8,8 @@ trigger names. A change's intent comes only from the user: from their own explor
 Every coordinator decision is written down in the project's `.spec-lead/` folder (question sheets, decision logs,
 a tracker), so the user can audit it and a fresh coordinator can resume after `/clear`.
 
-The repo also ships a lighter sibling, **spec relay** (`/spec-relay`), for apply and archive only, with a coordinator
-that decides and records nothing. See [spec relay](#spec-relay).
+The repo also ships a lighter sibling, **spec relay** (`/spec-relay`), for apply and archive only, with no
+coordinator: your session applies, and a script hands off to an archive worker. See [spec relay](#spec-relay).
 
 ## Workflow
 
@@ -130,28 +130,30 @@ Critical or escalated review).
 ## spec relay
 
 Use spec relay instead of spec lead when you have finished explore (if needed) and committed the proposal yourself,
-since those need you most, and want apply and archive carried with as few tokens as possible. Its coordinator
-**decides nothing and writes nothing**: no `.spec-lead/` folder, question sheets, decision logs, tracker or gate
-packets. It starts the workers, shows you each worker's question word for word, sends back your exact answer, asks
-for your go-ahead at each push gate, pushes, and waits for CI.
+since those need you most, and want apply and archive carried with as few tokens as possible. There is **no
+coordinator** and nothing is recorded: no `.spec-lead/` folder, question sheets, decision logs, tracker or gate
+packets. You run it in your own agent session, which applies the change and asks you directly; a script connects
+the legs.
 
 ```
-/spec-relay <change> [no-review]
+/spec-relay <change>
 ```
 
 - **Starts only from a committed proposal.** Planning artifacts must be done and committed; otherwise it says to
   finish propose first.
-- **State from the repo and Orca**, so `/clear` and a new `/spec-relay <change>` resume where it was: a running
-  worker owns the state; otherwise open tasks → apply worker (Claude Opus 5.5, medium); tasks done, ahead of the
-  upstream and the worker reported ready → push gate 1; pushed → CI green → archive worker (Codex, medium);
-  archived and ahead → push gate 2; archived and pushed → done.
-- **Reviews in the worker.** Each worker runs review-slices on its own work. `no-review` works only in a repo
-  without review-slices; without review-slices and without the word, it stops and asks.
+- **Apply in your session**, then push gate 1: it shows the commits and Verify output and pushes on your go-ahead.
+- **CI handoff by script.** `scripts/relay-archive.sh` waits up to 60 minutes for the pushed SHA's GitHub checks; on
+  green it starts a Codex archive worker (gpt-6.2-sol, medium) in the same worktree with `orca agent launch`. You
+  switch to its tab; it asks you directly and holds push gate 2. Red CI → your session fixes on your word and goes
+  back to push gate 1. No checks → it asks you.
+- **Resume from the repo**: a new `/spec-relay <change>` continues open tasks, opens a push gate, or reruns the
+  handoff; it asks you whether an archive worker is already running before starting one.
+- **Reviews** follow REVIEW.md: with a review-slices block each leg reviews its own work; without one, none.
 - **Archive syncs** delta specs, asking you only when a capability is sync-blocked, the archive folder exists,
   tasks are incomplete, strict validation fails, or the archive skill stops anywhere else.
 
-Dependencies: OpenSpec CLI with its apply and archive skills, Orca orchestration, and review-slices unless
-`no-review`.
+Dependencies: OpenSpec CLI with its apply and archive skills, the Orca CLI, `gh`, and review-slices when the repo
+uses it.
 
 ## Dependencies
 
@@ -166,7 +168,7 @@ spec lead references these and never copies them; it checks for them before the 
 
 ## Layout
 
-`skills/spec-relay/`: `SKILL.md` (the whole coordinator), `briefs/` (apply, archive), `agents/`.
+`skills/spec-relay/`: `SKILL.md` (the whole flow), `briefs/` (archive), `scripts/` (CI handoff), `agents/`.
 
 `skills/spec-lead/`: `SKILL.md` (entry), `GLOSSARY.md` (the words), `references/` (soul, legs, gates, records),
 `starters/` (briefs, question sheet, decision entry, tracker, gate packets), `scripts/` (decision-log checker).
@@ -198,8 +200,9 @@ skills/spec-lead/
 skills/spec-relay/
 ├── SKILL.md
 ├── briefs/
-│   ├── apply.md
 │   └── archive.md
+├── scripts/
+│   └── relay-archive.sh
 └── agents/
     └── openai.yaml
 ```
