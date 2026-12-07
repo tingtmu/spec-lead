@@ -143,7 +143,7 @@ the legs.
   finish propose first.
 - **Apply in your session**, then push gate 1: it shows the commits and Verify output and pushes on your go-ahead.
 - **CI handoff by script.** `scripts/relay-archive.sh` waits up to 60 minutes for the pushed SHA's GitHub checks; on
-  green it starts a Codex archive worker (gpt-6.2-sol, medium) in the same worktree with `orca agent launch`. You
+  green it starts a Codex archive worker (gpt-6.1-terra, medium) in the same worktree with `orca agent launch`. You
   switch to its tab; it asks you directly and holds push gate 2. Red CI → your session fixes on your word and goes
   back to push gate 1. No checks → it asks you.
 - **Resume from the repo**: a new `/spec-relay <change>` continues open tasks, opens a push gate, or reruns the

@@ -60,7 +60,7 @@ user instead when a capability is sync-blocked, the archive folder already exist
 
 ### Requirement: Workers per leg
 The apply leg SHALL run in the user's own session, on whatever agent the user chose. The archive leg SHALL run in a
-new worker that the script starts, on Codex gpt-6.2-sol at medium effort unless the script is told another agent,
+new worker that the script starts, on Codex gpt-6.1-terra at medium effort unless the script is told another agent,
 model or effort.
 
 #### Scenario: Archive after apply

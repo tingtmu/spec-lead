@@ -17,7 +17,7 @@ die() { echo "relay-archive: $*" >&2; exit 4; }
 [ $# -ge 2 ] || die "usage: relay-archive.sh <change> <sha> [options]"
 change=$1 sha=$2
 shift 2
-remote="" branch="" agent=codex model=gpt-6.2-sol effort=medium
+remote="" branch="" agent=codex model=gpt-6.1-terra effort=medium
 timeout=3600 interval=30 grace=300 no_ci_ok=0
 while [ $# -gt 0 ]; do
   case $1 in

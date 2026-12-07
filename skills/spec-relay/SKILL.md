@@ -102,7 +102,7 @@ Run, in the background when your agent can (it waits up to 60 minutes), from the
 bash <this skill's folder>/scripts/relay-archive.sh <change> <sha> --remote <remote> --branch <branch>
 ```
 
-It polls the SHA's remote checks every 30 s, and on green starts a Codex archive worker (gpt-6.2-sol, medium; pass
+It polls the SHA's remote checks every 30 s, and on green starts a Codex archive worker (gpt-6.1-terra, medium; pass
 `--agent/--model/--effort` only when the user asks for another) with `briefs/archive.md` filled in. Then:
 
 | Exit | Meaning | You |

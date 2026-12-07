@@ -39,7 +39,7 @@ A project may replace any of these with a workflow decision.
 | Leg | Agent, model, effort | Review runner |
 |---|---|---|
 | propose | Claude Opus 5.5, medium; high when the predicted review level is Critical | per review-slices `status` |
-| apply | Claude Opus 5.5, medium, kept open to fix review findings | per review-slices `status` |
+| apply | Claude Sonnet 5.5, high, kept open to fix review findings | per review-slices `status` |
 | archive | Codex gpt-6.1-terra, medium | per review-slices `status`, Codex runner |
 
 Reviewers run outside Orca and read-only, because review-slices forbids approve-for-me for reviewers: fresh
